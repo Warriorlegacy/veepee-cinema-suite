@@ -256,7 +256,7 @@ export function Services() {
         >
           <div className="absolute inset-y-0 left-0 w-1 bg-magenta-gradient" aria-hidden />
           <div className="flex items-center gap-2 text-magenta font-sans-brand text-[10px] uppercase tracking-[0.3em] mb-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-magenta animate-pulse" />
+            <span className="h-1.5 w-1.5 rounded-full bg-magenta" />
             The Machine Shop · Where Microns Matter
           </div>
           <p className="font-display text-2xl sm:text-3xl md:text-4xl text-white leading-tight">

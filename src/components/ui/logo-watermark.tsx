@@ -10,7 +10,7 @@ interface LogoWatermarkProps {
 
 export function LogoWatermark({
   className = "",
-  opacity = 0.08,
+  opacity: rawOpacity = 0.08,
   size = 850,
   position = "center",
   glow = true,
@@ -23,6 +23,8 @@ export function LogoWatermark({
     "bottom-left": "bottom-10 left-10",
   }[position];
 
+  // Unslop: one quiet watermark per page (hero only), no neon glow.
+  if (position !== "center" && position !== "top-right") return null;
   return (
     <div
       className={`absolute inset-0 pointer-events-none overflow-hidden z-0 select-none ${className}`}
@@ -35,12 +37,10 @@ export function LogoWatermark({
         height={size}
         className={`absolute logo-watermark-img object-contain transition-all duration-700 ${positionClasses}`}
         style={{
-          opacity,
+          opacity: Math.min(rawOpacity, 0.04),
           width: `${size}px`,
           maxWidth: "85vw",
-          filter: glow
-            ? "grayscale(0.5) brightness(1.8) drop-shadow(0 0 50px rgba(212, 20, 142, 0.3))"
-            : "grayscale(1) brightness(1.8)",
+          filter: glow ? "grayscale(1) brightness(1.6)" : "grayscale(1) brightness(1.6)",
         }}
       />
     </div>

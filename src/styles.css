@@ -99,9 +99,9 @@
   --gradient-metallic: linear-gradient(180deg, #C9C9C9 0%, #888888 100%);
 
   /* Shadows */
-  --shadow-magenta: 0 20px 60px -20px rgba(212,20,142,0.5);
+  --shadow-magenta: 0 1px 0 rgba(0,0,0,0.2);
   --shadow-deep: 0 30px 80px -30px rgba(0,0,0,0.8);
-  --shadow-glow: 0 0 40px rgba(212,20,142,0.4);
+  --shadow-glow: 0 0 0 1px rgba(212,20,142,0.6);
 
   /* Easing */
   --ease-cinematic: cubic-bezier(0.4, 0, 0.2, 1);
@@ -260,7 +260,7 @@
   .bg-magenta { background-color: var(--magenta); }
   .bg-near-black { background-color: var(--near-black); }
   .bg-hero { background: var(--gradient-hero); }
-  .bg-magenta-gradient { background: var(--gradient-magenta); }
+  .bg-magenta-gradient { background: var(--magenta, #d4148e); }
 
   .text-gradient-magenta {
     background: linear-gradient(135deg, #fff 0%, #D4148E 100%);

@@ -9,80 +9,30 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as SitemapServicesDotxmlRouteImport } from './routes/sitemap-services[.]xml'
-import { Route as SitemapIndexDotxmlRouteImport } from './routes/sitemap-index[.]xml'
-import { Route as SitemapCatalogueDotxmlRouteImport } from './routes/sitemap-catalogue[.]xml'
-import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
-import { Route as ProjectsRouteImport } from './routes/projects'
-import { Route as ProcurementRouteImport } from './routes/procurement'
-import { Route as FacilitiesRouteImport } from './routes/facilities'
-import { Route as ExportRouteImport } from './routes/export'
-import { Route as CatalogueRouteImport } from './routes/catalogue'
-import { Route as ArchitectsRouteImport } from './routes/architects'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ServicesIdRouteImport } from './routes/services.$id'
-import { Route as ProjectsSlugRouteImport } from './routes/projects.$slug'
-import { Route as DebugResponsivenessRouteImport } from './routes/debug.responsiveness'
-import { Route as DebugImagesRouteImport } from './routes/debug.images'
-import { Route as DebugCanvasRouteImport } from './routes/debug.canvas'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ArchitectsRouteImport } from './routes/architects'
+import { Route as CatalogueRouteImport } from './routes/catalogue'
+import { Route as ExportRouteImport } from './routes/export'
+import { Route as FacilitiesRouteImport } from './routes/facilities'
+import { Route as ProcurementRouteImport } from './routes/procurement'
+import { Route as ProjectsRouteImport } from './routes/projects'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SitemapCatalogueDotxmlRouteImport } from './routes/sitemap-catalogue[.]xml'
+import { Route as SitemapIndexDotxmlRouteImport } from './routes/sitemap-index[.]xml'
+import { Route as SitemapServicesDotxmlRouteImport } from './routes/sitemap-services[.]xml'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiBrochureDotpdfRouteImport } from './routes/api/brochure[.]pdf'
+import { Route as DebugCanvasRouteImport } from './routes/debug.canvas'
+import { Route as DebugImagesRouteImport } from './routes/debug.images'
+import { Route as DebugResponsivenessRouteImport } from './routes/debug.responsiveness'
+import { Route as ProjectsSlugRouteImport } from './routes/projects.$slug'
+import { Route as ServicesIdRouteImport } from './routes/services.$id'
 import { Route as ApiPublicAnalyticsRouteImport } from './routes/api/public/analytics'
 
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapServicesDotxmlRoute = SitemapServicesDotxmlRouteImport.update({
-  id: '/sitemap-services.xml',
-  path: '/sitemap-services.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapIndexDotxmlRoute = SitemapIndexDotxmlRouteImport.update({
-  id: '/sitemap-index.xml',
-  path: '/sitemap-index.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapCatalogueDotxmlRoute = SitemapCatalogueDotxmlRouteImport.update({
-  id: '/sitemap-catalogue.xml',
-  path: '/sitemap-catalogue.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
-  id: '/robots.txt',
-  path: '/robots.txt',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProjectsRoute = ProjectsRouteImport.update({
-  id: '/projects',
-  path: '/projects',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProcurementRoute = ProcurementRouteImport.update({
-  id: '/procurement',
-  path: '/procurement',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FacilitiesRoute = FacilitiesRouteImport.update({
-  id: '/facilities',
-  path: '/facilities',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ExportRoute = ExportRouteImport.update({
-  id: '/export',
-  path: '/export',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CatalogueRoute = CatalogueRouteImport.update({
-  id: '/catalogue',
-  path: '/catalogue',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ArchitectsRoute = ArchitectsRouteImport.update({
-  id: '/architects',
-  path: '/architects',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -90,29 +40,64 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const ArchitectsRoute = ArchitectsRouteImport.update({
+  id: '/architects',
+  path: '/architects',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ServicesIdRoute = ServicesIdRouteImport.update({
-  id: '/services/$id',
-  path: '/services/$id',
+const CatalogueRoute = CatalogueRouteImport.update({
+  id: '/catalogue',
+  path: '/catalogue',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => ProjectsRoute,
-} as any)
-const DebugResponsivenessRoute = DebugResponsivenessRouteImport.update({
-  id: '/debug/responsiveness',
-  path: '/debug/responsiveness',
+const ExportRoute = ExportRouteImport.update({
+  id: '/export',
+  path: '/export',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DebugImagesRoute = DebugImagesRouteImport.update({
-  id: '/debug/images',
-  path: '/debug/images',
+const FacilitiesRoute = FacilitiesRouteImport.update({
+  id: '/facilities',
+  path: '/facilities',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProcurementRoute = ProcurementRouteImport.update({
+  id: '/procurement',
+  path: '/procurement',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsRoute = ProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapCatalogueDotxmlRoute = SitemapCatalogueDotxmlRouteImport.update({
+  id: '/sitemap-catalogue.xml',
+  path: '/sitemap-catalogue.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapIndexDotxmlRoute = SitemapIndexDotxmlRouteImport.update({
+  id: '/sitemap-index.xml',
+  path: '/sitemap-index.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapServicesDotxmlRoute = SitemapServicesDotxmlRouteImport.update({
+  id: '/sitemap-services.xml',
+  path: '/sitemap-services.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBrochureDotpdfRoute = ApiBrochureDotpdfRouteImport.update({
+  id: '/api/brochure.pdf',
+  path: '/api/brochure.pdf',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DebugCanvasRoute = DebugCanvasRouteImport.update({
@@ -120,9 +105,24 @@ const DebugCanvasRoute = DebugCanvasRouteImport.update({
   path: '/debug/canvas',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiBrochureDotpdfRoute = ApiBrochureDotpdfRouteImport.update({
-  id: '/api/brochure.pdf',
-  path: '/api/brochure.pdf',
+const DebugImagesRoute = DebugImagesRouteImport.update({
+  id: '/debug/images',
+  path: '/debug/images',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DebugResponsivenessRoute = DebugResponsivenessRouteImport.update({
+  id: '/debug/responsiveness',
+  path: '/debug/responsiveness',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => ProjectsRoute,
+} as any)
+const ServicesIdRoute = ServicesIdRouteImport.update({
+  id: '/services/$id',
+  path: '/services/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicAnalyticsRoute = ApiPublicAnalyticsRouteImport.update({
@@ -291,81 +291,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap-services.xml': {
-      id: '/sitemap-services.xml'
-      path: '/sitemap-services.xml'
-      fullPath: '/sitemap-services.xml'
-      preLoaderRoute: typeof SitemapServicesDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap-index.xml': {
-      id: '/sitemap-index.xml'
-      path: '/sitemap-index.xml'
-      fullPath: '/sitemap-index.xml'
-      preLoaderRoute: typeof SitemapIndexDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap-catalogue.xml': {
-      id: '/sitemap-catalogue.xml'
-      path: '/sitemap-catalogue.xml'
-      fullPath: '/sitemap-catalogue.xml'
-      preLoaderRoute: typeof SitemapCatalogueDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/robots.txt': {
-      id: '/robots.txt'
-      path: '/robots.txt'
-      fullPath: '/robots.txt'
-      preLoaderRoute: typeof RobotsDottxtRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/projects': {
-      id: '/projects'
-      path: '/projects'
-      fullPath: '/projects'
-      preLoaderRoute: typeof ProjectsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/procurement': {
-      id: '/procurement'
-      path: '/procurement'
-      fullPath: '/procurement'
-      preLoaderRoute: typeof ProcurementRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/facilities': {
-      id: '/facilities'
-      path: '/facilities'
-      fullPath: '/facilities'
-      preLoaderRoute: typeof FacilitiesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/export': {
-      id: '/export'
-      path: '/export'
-      fullPath: '/export'
-      preLoaderRoute: typeof ExportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/catalogue': {
-      id: '/catalogue'
-      path: '/catalogue'
-      fullPath: '/catalogue'
-      preLoaderRoute: typeof CatalogueRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/architects': {
-      id: '/architects'
-      path: '/architects'
-      fullPath: '/architects'
-      preLoaderRoute: typeof ArchitectsRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -375,39 +305,88 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/architects': {
+      id: '/architects'
+      path: '/architects'
+      fullPath: '/architects'
+      preLoaderRoute: typeof ArchitectsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/services/$id': {
-      id: '/services/$id'
-      path: '/services/$id'
-      fullPath: '/services/$id'
-      preLoaderRoute: typeof ServicesIdRouteImport
+    '/catalogue': {
+      id: '/catalogue'
+      path: '/catalogue'
+      fullPath: '/catalogue'
+      preLoaderRoute: typeof CatalogueRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/projects/$slug': {
-      id: '/projects/$slug'
-      path: '/$slug'
-      fullPath: '/projects/$slug'
-      preLoaderRoute: typeof ProjectsSlugRouteImport
-      parentRoute: typeof ProjectsRoute
-    }
-    '/debug/responsiveness': {
-      id: '/debug/responsiveness'
-      path: '/debug/responsiveness'
-      fullPath: '/debug/responsiveness'
-      preLoaderRoute: typeof DebugResponsivenessRouteImport
+    '/export': {
+      id: '/export'
+      path: '/export'
+      fullPath: '/export'
+      preLoaderRoute: typeof ExportRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/debug/images': {
-      id: '/debug/images'
-      path: '/debug/images'
-      fullPath: '/debug/images'
-      preLoaderRoute: typeof DebugImagesRouteImport
+    '/facilities': {
+      id: '/facilities'
+      path: '/facilities'
+      fullPath: '/facilities'
+      preLoaderRoute: typeof FacilitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/procurement': {
+      id: '/procurement'
+      path: '/procurement'
+      fullPath: '/procurement'
+      preLoaderRoute: typeof ProcurementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects': {
+      id: '/projects'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof ProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap-catalogue.xml': {
+      id: '/sitemap-catalogue.xml'
+      path: '/sitemap-catalogue.xml'
+      fullPath: '/sitemap-catalogue.xml'
+      preLoaderRoute: typeof SitemapCatalogueDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap-index.xml': {
+      id: '/sitemap-index.xml'
+      path: '/sitemap-index.xml'
+      fullPath: '/sitemap-index.xml'
+      preLoaderRoute: typeof SitemapIndexDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap-services.xml': {
+      id: '/sitemap-services.xml'
+      path: '/sitemap-services.xml'
+      fullPath: '/sitemap-services.xml'
+      preLoaderRoute: typeof SitemapServicesDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/brochure.pdf': {
+      id: '/api/brochure.pdf'
+      path: '/api/brochure.pdf'
+      fullPath: '/api/brochure.pdf'
+      preLoaderRoute: typeof ApiBrochureDotpdfRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/debug/canvas': {
@@ -417,11 +396,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DebugCanvasRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/brochure.pdf': {
-      id: '/api/brochure.pdf'
-      path: '/api/brochure.pdf'
-      fullPath: '/api/brochure.pdf'
-      preLoaderRoute: typeof ApiBrochureDotpdfRouteImport
+    '/debug/images': {
+      id: '/debug/images'
+      path: '/debug/images'
+      fullPath: '/debug/images'
+      preLoaderRoute: typeof DebugImagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/debug/responsiveness': {
+      id: '/debug/responsiveness'
+      path: '/debug/responsiveness'
+      fullPath: '/debug/responsiveness'
+      preLoaderRoute: typeof DebugResponsivenessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/$slug': {
+      id: '/projects/$slug'
+      path: '/$slug'
+      fullPath: '/projects/$slug'
+      preLoaderRoute: typeof ProjectsSlugRouteImport
+      parentRoute: typeof ProjectsRoute
+    }
+    '/services/$id': {
+      id: '/services/$id'
+      path: '/services/$id'
+      fullPath: '/services/$id'
+      preLoaderRoute: typeof ServicesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/analytics': {
