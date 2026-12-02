@@ -182,7 +182,7 @@ function ProductCard({
             className="h-full w-full object-cover transition-opacity duration-300 group-hover:opacity-90"
           />
         </picture>
-        <span className="mono absolute left-2 top-2 rounded-sm bg-black/65 px-1.5 py-1 text-[10px] leading-none text-white/85 backdrop-blur-sm">
+        <span className="mono absolute left-2 top-2 rounded-sm bg-[color:var(--deep)]/90 px-1.5 py-1 text-[10px] leading-none text-[color:var(--ink-muted)]">
           from {product.priceRange.split(/[–-]/)[0].trim()}
         </span>
       </div>

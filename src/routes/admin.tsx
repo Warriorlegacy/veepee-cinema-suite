@@ -441,7 +441,7 @@ function GalleryManager({ serviceId, serviceName }: { serviceId: string; service
                     onClick={() => {
                       if (confirm("Delete this image?")) delMut.mutate(img.id);
                     }}
-                    className="absolute top-1 right-1 p-1 rounded bg-black/70 text-[color:var(--ink)] opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="absolute top-1 right-1 p-1 rounded bg-[color:var(--deep)] text-[color:var(--ink)] opacity-0 group-hover:opacity-100 transition-opacity"
                     aria-label="Delete image"
                   >
                     <X className="h-3 w-3" />
