@@ -15,6 +15,7 @@ import { Route as ArchitectsRouteImport } from './routes/architects'
 import { Route as CatalogueRouteImport } from './routes/catalogue'
 import { Route as ExportRouteImport } from './routes/export'
 import { Route as FacilitiesRouteImport } from './routes/facilities'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProcurementRouteImport } from './routes/procurement'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
@@ -23,9 +24,6 @@ import { Route as SitemapIndexDotxmlRouteImport } from './routes/sitemap-index[.
 import { Route as SitemapServicesDotxmlRouteImport } from './routes/sitemap-services[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiBrochureDotpdfRouteImport } from './routes/api/brochure[.]pdf'
-import { Route as DebugCanvasRouteImport } from './routes/debug.canvas'
-import { Route as DebugImagesRouteImport } from './routes/debug.images'
-import { Route as DebugResponsivenessRouteImport } from './routes/debug.responsiveness'
 import { Route as ProjectsSlugRouteImport } from './routes/projects.$slug'
 import { Route as ServicesIdRouteImport } from './routes/services.$id'
 import { Route as ApiPublicAnalyticsRouteImport } from './routes/api/public/analytics'
@@ -58,6 +56,11 @@ const ExportRoute = ExportRouteImport.update({
 const FacilitiesRoute = FacilitiesRouteImport.update({
   id: '/facilities',
   path: '/facilities',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProcurementRoute = ProcurementRouteImport.update({
@@ -100,21 +103,6 @@ const ApiBrochureDotpdfRoute = ApiBrochureDotpdfRouteImport.update({
   path: '/api/brochure.pdf',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DebugCanvasRoute = DebugCanvasRouteImport.update({
-  id: '/debug/canvas',
-  path: '/debug/canvas',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DebugImagesRoute = DebugImagesRouteImport.update({
-  id: '/debug/images',
-  path: '/debug/images',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DebugResponsivenessRoute = DebugResponsivenessRouteImport.update({
-  id: '/debug/responsiveness',
-  path: '/debug/responsiveness',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -138,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/catalogue': typeof CatalogueRoute
   '/export': typeof ExportRoute
   '/facilities': typeof FacilitiesRoute
+  '/privacy': typeof PrivacyRoute
   '/procurement': typeof ProcurementRoute
   '/projects': typeof ProjectsRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
@@ -146,9 +135,6 @@ export interface FileRoutesByFullPath {
   '/sitemap-services.xml': typeof SitemapServicesDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/brochure.pdf': typeof ApiBrochureDotpdfRoute
-  '/debug/canvas': typeof DebugCanvasRoute
-  '/debug/images': typeof DebugImagesRoute
-  '/debug/responsiveness': typeof DebugResponsivenessRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/services/$id': typeof ServicesIdRoute
   '/api/public/analytics': typeof ApiPublicAnalyticsRoute
@@ -160,6 +146,7 @@ export interface FileRoutesByTo {
   '/catalogue': typeof CatalogueRoute
   '/export': typeof ExportRoute
   '/facilities': typeof FacilitiesRoute
+  '/privacy': typeof PrivacyRoute
   '/procurement': typeof ProcurementRoute
   '/projects': typeof ProjectsRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
@@ -168,9 +155,6 @@ export interface FileRoutesByTo {
   '/sitemap-services.xml': typeof SitemapServicesDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/brochure.pdf': typeof ApiBrochureDotpdfRoute
-  '/debug/canvas': typeof DebugCanvasRoute
-  '/debug/images': typeof DebugImagesRoute
-  '/debug/responsiveness': typeof DebugResponsivenessRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/services/$id': typeof ServicesIdRoute
   '/api/public/analytics': typeof ApiPublicAnalyticsRoute
@@ -183,6 +167,7 @@ export interface FileRoutesById {
   '/catalogue': typeof CatalogueRoute
   '/export': typeof ExportRoute
   '/facilities': typeof FacilitiesRoute
+  '/privacy': typeof PrivacyRoute
   '/procurement': typeof ProcurementRoute
   '/projects': typeof ProjectsRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
@@ -191,9 +176,6 @@ export interface FileRoutesById {
   '/sitemap-services.xml': typeof SitemapServicesDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/brochure.pdf': typeof ApiBrochureDotpdfRoute
-  '/debug/canvas': typeof DebugCanvasRoute
-  '/debug/images': typeof DebugImagesRoute
-  '/debug/responsiveness': typeof DebugResponsivenessRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/services/$id': typeof ServicesIdRoute
   '/api/public/analytics': typeof ApiPublicAnalyticsRoute
@@ -207,6 +189,7 @@ export interface FileRouteTypes {
     | '/catalogue'
     | '/export'
     | '/facilities'
+    | '/privacy'
     | '/procurement'
     | '/projects'
     | '/robots.txt'
@@ -215,9 +198,6 @@ export interface FileRouteTypes {
     | '/sitemap-services.xml'
     | '/sitemap.xml'
     | '/api/brochure.pdf'
-    | '/debug/canvas'
-    | '/debug/images'
-    | '/debug/responsiveness'
     | '/projects/$slug'
     | '/services/$id'
     | '/api/public/analytics'
@@ -229,6 +209,7 @@ export interface FileRouteTypes {
     | '/catalogue'
     | '/export'
     | '/facilities'
+    | '/privacy'
     | '/procurement'
     | '/projects'
     | '/robots.txt'
@@ -237,9 +218,6 @@ export interface FileRouteTypes {
     | '/sitemap-services.xml'
     | '/sitemap.xml'
     | '/api/brochure.pdf'
-    | '/debug/canvas'
-    | '/debug/images'
-    | '/debug/responsiveness'
     | '/projects/$slug'
     | '/services/$id'
     | '/api/public/analytics'
@@ -251,6 +229,7 @@ export interface FileRouteTypes {
     | '/catalogue'
     | '/export'
     | '/facilities'
+    | '/privacy'
     | '/procurement'
     | '/projects'
     | '/robots.txt'
@@ -259,9 +238,6 @@ export interface FileRouteTypes {
     | '/sitemap-services.xml'
     | '/sitemap.xml'
     | '/api/brochure.pdf'
-    | '/debug/canvas'
-    | '/debug/images'
-    | '/debug/responsiveness'
     | '/projects/$slug'
     | '/services/$id'
     | '/api/public/analytics'
@@ -274,6 +250,7 @@ export interface RootRouteChildren {
   CatalogueRoute: typeof CatalogueRoute
   ExportRoute: typeof ExportRoute
   FacilitiesRoute: typeof FacilitiesRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProcurementRoute: typeof ProcurementRoute
   ProjectsRoute: typeof ProjectsRouteWithChildren
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -282,9 +259,6 @@ export interface RootRouteChildren {
   SitemapServicesDotxmlRoute: typeof SitemapServicesDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiBrochureDotpdfRoute: typeof ApiBrochureDotpdfRoute
-  DebugCanvasRoute: typeof DebugCanvasRoute
-  DebugImagesRoute: typeof DebugImagesRoute
-  DebugResponsivenessRoute: typeof DebugResponsivenessRoute
   ServicesIdRoute: typeof ServicesIdRoute
   ApiPublicAnalyticsRoute: typeof ApiPublicAnalyticsRoute
 }
@@ -331,6 +305,13 @@ declare module '@tanstack/react-router' {
       path: '/facilities'
       fullPath: '/facilities'
       preLoaderRoute: typeof FacilitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/procurement': {
@@ -389,27 +370,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiBrochureDotpdfRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/debug/canvas': {
-      id: '/debug/canvas'
-      path: '/debug/canvas'
-      fullPath: '/debug/canvas'
-      preLoaderRoute: typeof DebugCanvasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/debug/images': {
-      id: '/debug/images'
-      path: '/debug/images'
-      fullPath: '/debug/images'
-      preLoaderRoute: typeof DebugImagesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/debug/responsiveness': {
-      id: '/debug/responsiveness'
-      path: '/debug/responsiveness'
-      fullPath: '/debug/responsiveness'
-      preLoaderRoute: typeof DebugResponsivenessRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/projects/$slug': {
       id: '/projects/$slug'
       path: '/$slug'
@@ -453,6 +413,7 @@ const rootRouteChildren: RootRouteChildren = {
   CatalogueRoute: CatalogueRoute,
   ExportRoute: ExportRoute,
   FacilitiesRoute: FacilitiesRoute,
+  PrivacyRoute: PrivacyRoute,
   ProcurementRoute: ProcurementRoute,
   ProjectsRoute: ProjectsRouteWithChildren,
   RobotsDottxtRoute: RobotsDottxtRoute,
@@ -461,9 +422,6 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapServicesDotxmlRoute: SitemapServicesDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiBrochureDotpdfRoute: ApiBrochureDotpdfRoute,
-  DebugCanvasRoute: DebugCanvasRoute,
-  DebugImagesRoute: DebugImagesRoute,
-  DebugResponsivenessRoute: DebugResponsivenessRoute,
   ServicesIdRoute: ServicesIdRoute,
   ApiPublicAnalyticsRoute: ApiPublicAnalyticsRoute,
 }

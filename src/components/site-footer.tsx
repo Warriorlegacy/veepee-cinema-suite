@@ -1,144 +1,114 @@
-import { Phone, Mail, MapPin, MessageCircle, Facebook, Instagram, Linkedin, ExternalLink } from "lucide-react";
-import logo from "@/assets/veepee-logo.png.asset.json";
-import { PartnerBadges } from "@/components/ui/partner-badges";
+import { Link } from "@tanstack/react-router";
+import { Mail, MapPin, Phone } from "lucide-react";
+import { VeepeeMark } from "@/components/site-header";
+
+const columns = [
+  {
+    title: "Capabilities",
+    links: [
+      { label: "Fiber laser cutting", href: "/#services" },
+      { label: "CNC fabrication", href: "/#services" },
+      { label: "Architectural metalwork", href: "/catalogue" },
+      { label: "Plant & machinery", href: "/facilities" },
+      { label: "Hot-dip galvanizing", href: "/facilities" },
+    ],
+  },
+  {
+    title: "For buyers",
+    links: [
+      { label: "Product catalogue", href: "/catalogue" },
+      { label: "Architect studio", href: "/architects" },
+      { label: "Procurement & RFQ", href: "/procurement" },
+      { label: "Export enquiries", href: "/export" },
+      { label: "Projects", href: "/projects" },
+    ],
+  },
+];
 
 export function SiteFooter() {
   return (
-    <>
-      <PartnerBadges />
-      <footer className="relative bg-near-black border-t border-white/5 pt-20 pb-10">
-      <div className="mx-auto max-w-[1400px] px-6 grid md:grid-cols-4 gap-10">
-        <div className="md:col-span-2">
-          <div className="flex items-center gap-4 mb-5">
-            <img src={logo.url} alt="VEEPEE Engineers" width={80} height={80} className="h-20 w-20 object-contain drop-shadow-[0_0_30px_rgba(212,20,142,0.3)]" />
-            <div>
-              <div className="font-display text-2xl tracking-[0.18em] text-white">VEEPEE ENGINEERS</div>
-              <div className="font-sans-brand text-[11px] tracking-[0.3em] text-metallic">PRECISION · PERFORMANCE · PROGRESS</div>
+    <footer className="border-t hairline bg-[color:var(--deep)]">
+      <div className="shell py-16">
+        <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
+          <div>
+            <Link to="/" className="flex items-center gap-2.5">
+              <VeepeeMark />
+              <span className="leading-none">
+                <span className="block text-[15px] font-medium tracking-tight text-[color:var(--ink)]">
+                  VEEPEE
+                </span>
+                <span className="mono mt-0.5 block text-[10px] tracking-[0.08em] text-[color:var(--ink-muted)]">
+                  ENGINEERS
+                </span>
+              </span>
+            </Link>
+            <p className="mt-5 max-w-sm text-[14px] leading-relaxed text-[color:var(--ink-soft)]">
+              Laser cutting, CNC fabrication and architectural metalwork from our workshop in
+              Maheshpur Industrial Estate, Varanasi. Working since 1976.
+            </p>
+            <dl className="mono mt-6 space-y-1.5 text-[12px] text-[color:var(--ink-muted)]">
+              <div className="flex gap-2">
+                <dt className="w-16 shrink-0">GSTIN</dt>
+                <dd className="text-[color:var(--ink-soft)]">09ABTPJ5945P1ZK</dd>
+              </div>
+              <div className="flex gap-2">
+                <dt className="w-16 shrink-0">UDYAM</dt>
+                <dd className="text-[color:var(--ink-soft)]">UDYAM-UP-75-0001103</dd>
+              </div>
+            </dl>
+          </div>
+
+          {columns.map((col) => (
+            <div key={col.title}>
+              <h2 className="text-[13px] font-medium text-[color:var(--ink)]">{col.title}</h2>
+              <ul className="mt-4 space-y-2.5">
+                {col.links.map((l) => (
+                  <li key={l.label}>
+                    <a
+                      href={l.href}
+                      className="text-[14px] text-[color:var(--ink-soft)] transition-colors hover:text-[color:var(--ink)]"
+                    >
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
-          <p className="text-metallic max-w-md leading-relaxed font-body text-sm">
-            A premium engineering and manufacturing brand rooted in Varanasi — delivering laser cutting,
-            CNC fabrication, and architectural metal works across Eastern India since 1976.
+          ))}
+        </div>
+
+        <div className="mt-12 grid gap-3 border-t hairline pt-6 text-[13px] text-[color:var(--ink-soft)] sm:grid-cols-3">
+          <a href="tel:+919125142400" className="flex items-center gap-2 hover:text-[color:var(--ink)]">
+            <Phone className="h-3.5 w-3.5 text-[color:var(--ink-muted)]" aria-hidden />
+            <span className="mono">+91 91251 42400</span>
+          </a>
+          <a href="mailto:veepeeengr@gmail.com" className="flex items-center gap-2 hover:text-[color:var(--ink)]">
+            <Mail className="h-3.5 w-3.5 text-[color:var(--ink-muted)]" aria-hidden />
+            veepeeengr@gmail.com
+          </a>
+          <p className="flex items-start gap-2 sm:text-right">
+            <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[color:var(--ink-muted)]" aria-hidden />
+            225/1 Maheshpur Industrial Estate, Varanasi 221106
           </p>
-          <div className="flex gap-3 mt-6 text-[11px] font-sans-brand uppercase tracking-[0.2em] text-metallic">
-            <span className="px-3 py-1.5 border border-white/10 rounded">GST Registered</span>
-            <span className="px-3 py-1.5 border border-white/10 rounded">UDYAM Certified</span>
-            <span className="px-3 py-1.5 border border-white/10 rounded">Made in India</span>
-          </div>
-
-          {/* Social Links */}
-          <div className="flex gap-3 mt-6">
-            <a
-              href="https://www.facebook.com/profile.php?id=61591677786014"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Facebook"
-              className="p-2.5 rounded-lg border border-white/10 text-metallic hover:text-white hover:border-magenta hover:bg-magenta/10 transition-all"
-            >
-              <Facebook className="h-4 w-4" />
-            </a>
-            <a
-              href="https://www.instagram.com/veepeeengrs/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Instagram"
-              className="p-2.5 rounded-lg border border-white/10 text-metallic hover:text-white hover:border-magenta hover:bg-magenta/10 transition-all"
-            >
-              <Instagram className="h-4 w-4" />
-            </a>
-            <a
-              href="https://www.linkedin.com/company/veepee-engineers/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn"
-              className="p-2.5 rounded-lg border border-white/10 text-metallic hover:text-white hover:border-magenta hover:bg-magenta/10 transition-all"
-            >
-              <Linkedin className="h-4 w-4" />
-            </a>
-          </div>
         </div>
 
-        <div>
-          <h4 className="font-display text-lg tracking-[0.15em] text-white mb-4">Reach Us</h4>
-          <ul className="space-y-3 text-sm text-metallic font-body">
-            <li className="flex items-start gap-2"><MapPin className="h-4 w-4 mt-0.5 text-magenta shrink-0" /> 225/1 Maheshpur Industrial Estate, Varanasi 221106, Uttar Pradesh, India</li>
-            <li className="flex items-center gap-2"><Phone className="h-4 w-4 text-magenta shrink-0" /> +91 9125142400 · +91 7985759501</li>
-            <li className="flex items-center gap-2"><Mail className="h-4 w-4 text-magenta shrink-0" /> veepeeengr@gmail.com</li>
-            <li className="flex items-center gap-2"><Mail className="h-4 w-4 text-magenta shrink-0" /> engrveepee@gmail.com</li>
-            <li className="flex items-center gap-2"><MessageCircle className="h-4 w-4 text-magenta shrink-0" /> WhatsApp 24×7</li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="font-display text-lg tracking-[0.15em] text-white mb-4">Capabilities</h4>
-          <ul className="space-y-2 text-sm text-metallic font-body">
-            <li>Fiber Laser Cutting</li>
-            <li>CNC Fabrication</li>
-            <li>Architectural Metalwork</li>
-            <li>Industrial Manufacturing</li>
-            <li>Hot Dip Galvanizing</li>
-            <li>Tubewell Fittings</li>
-          </ul>
-        </div>
-      </div>
-
-      {/* Company footer line */}
-      <div className="mt-16 pt-6 border-t border-white/5 mx-auto max-w-[1400px] px-6 flex flex-col md:flex-row gap-3 justify-between text-xs font-sans-brand tracking-[0.2em] text-metallic-dark uppercase">
-        <div>© {new Date().getFullYear()} Veepee Engineers · GSTIN 09ABTPJ5945P1ZK · UDYAM-UP-75-0001103</div>
-        <div>Engineering Precision · Delivering Excellence</div>
-      </div>
-
-      {/* Developer Watermark — Signhify Studio */}
-      <div className="mt-6 pt-4 border-t border-white/[0.03] mx-auto max-w-[1400px] px-6">
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 text-[10px] text-metallic-dark/60 font-body">
-          <span className="flex items-center gap-1.5">
-            Designed & Developed by{" "}
+        <div className="mt-8 flex flex-col gap-2 text-[12px] text-[color:var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} VEEPEE Engineers</p>
+          <div className="flex items-center gap-4">
+            <Link to="/privacy" className="transition-colors hover:text-[color:var(--ink-soft)]">
+              Privacy
+            </Link>
             <a
               href="https://signhify.dpdns.org"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-metallic hover:text-magenta transition-colors font-sans-brand uppercase tracking-[0.15em] inline-flex items-center gap-1"
+              className="transition-colors hover:text-[color:var(--ink-soft)]"
             >
-              Signhify Studio <ExternalLink className="h-2.5 w-2.5" />
+              Site by Signhify Studio
             </a>
-          </span>
-          <span className="hidden sm:inline text-white/10">·</span>
-          <span className="flex items-center gap-3">
-            <a
-              href="https://www.instagram.com/signhify.studio/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-magenta transition-colors inline-flex items-center gap-1"
-            >
-              <Instagram className="h-2.5 w-2.5" /> @signhify.studio
-            </a>
-            <span className="text-white/10">·</span>
-            <a
-              href="https://www.instagram.com/piyushrajsingh.golu/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-magenta transition-colors inline-flex items-center gap-1"
-            >
-              <Instagram className="h-2.5 w-2.5" /> @piyushrajsingh.golu
-            </a>
-            <span className="text-white/10">·</span>
-            <a
-              href="mailto:piyushrajsingh092@gmail.com"
-              className="hover:text-magenta transition-colors"
-            >
-              piyushrajsingh092@gmail.com
-            </a>
-            <span className="text-white/10">·</span>
-            <a
-              href="tel:+916202442690"
-              className="hover:text-magenta transition-colors"
-            >
-              +91 6202442690
-            </a>
-          </span>
+          </div>
         </div>
       </div>
     </footer>
-    </>
   );
 }

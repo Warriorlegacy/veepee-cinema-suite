@@ -1,33 +1,40 @@
-import { createFileRoute, useSearch, Link } from "@tanstack/react-router";
-import { motion, AnimatePresence } from "framer-motion";
-import { useState, useRef, useCallback, useEffect, useMemo } from "react";
+import { createFileRoute, useSearch } from "@tanstack/react-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  X, ArrowRight, Grid3X3, DoorOpen, Fence,
-  Church, Paintbrush, CircleDot, Wind, Cog, Gift,
-  ChevronLeft, ChevronRight, IndianRupee, Phone, Building,
-  Search, PackageSearch, Factory, Armchair,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Phone,
+  Search,
+  X,
 } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
-import { LogoWatermark } from "@/components/ui/logo-watermark";
+import { WorkTag } from "@/components/ui/work-tag";
 import { BrochureDownloadButton } from "@/components/brochure-download-button";
 import {
   categories,
   products,
   resolveCategoryId,
-  getProductsByCategory,
   getVisibleProducts,
   HIDDEN_FROM_CATALOGUE,
   type CatalogueProduct,
   type CatalogueCategory,
 } from "@/data/catalogue-data";
 
-
 type CatalogueSearch = { cat?: string; q?: string };
 
-
 const validCategoryIds = new Set(categories.map((c) => c.id));
+const groups = [
+  { id: "all", label: "All" },
+  { id: "architectural", label: "Architectural" },
+  { id: "industrial", label: "Industrial" },
+  { id: "decor", label: "Decor" },
+  { id: "services", label: "Workshop services" },
+] as const;
+
+type GroupId = (typeof groups)[number]["id"];
 
 export const Route = createFileRoute("/catalogue")({
   validateSearch: (s: Record<string, unknown>): CatalogueSearch => {
@@ -37,23 +44,17 @@ export const Route = createFileRoute("/catalogue")({
       cat,
       q: typeof s.q === "string" ? s.q.slice(0, 80) : undefined,
     };
-
   },
   head: () => {
     const title =
       "Product Catalogue — Pipeline, Fabricated, Loco & Architectural Metalwork | VEEPEE Engineers";
     const description =
-      "Browse VEEPEE Engineers' full catalogue: Pipeline Products (elbows, flanges, tees, reducers), Fabricated Products (skids, hoppers, tanks), Loco & Railway components, and CNC laser-cut architectural gates, railings, jaalis, facades and grilles. Manufactured in Varanasi to tight tolerances.";
+      "Browse VEEPEE Engineers' full catalogue: pipeline products (elbows, flanges, tees, reducers), fabricated products (skids, hoppers, tanks), loco and railway components, and CNC laser-cut architectural gates, railings, jaalis, facades and grilles. Manufactured in Varanasi to tight tolerances.";
     const url = "https://veepeeengr.com/catalogue";
     return {
       meta: [
         { title },
         { name: "description", content: description },
-        {
-          name: "keywords",
-          content:
-            "pipeline products, fabricated products, locomotive components, railway components, CNC laser cutting, architectural metalwork, laser cut gates, laser cut jaali, MS pipe fittings, industrial fabrication Varanasi",
-        },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:type", content: "website" },
@@ -72,12 +73,6 @@ export const Route = createFileRoute("/catalogue")({
             name: "VEEPEE Engineers — Product Catalogue",
             url,
             description,
-            about: [
-              "Pipeline Products",
-              "Fabricated Products",
-              "Loco & Railway Components",
-              "CNC Laser-Cut Architectural Metalwork",
-            ],
             isPartOf: {
               "@type": "WebSite",
               name: "VEEPEE Engineers",
@@ -131,11 +126,6 @@ export const Route = createFileRoute("/catalogue")({
                       "@type": "Offer",
                       priceCurrency: "INR",
                       price: (p.priceRange.match(/\d[\d,]*/)?.[0] ?? "0").replace(/,/g, ""),
-                      priceSpecification: {
-                        "@type": "PriceSpecification",
-                        priceCurrency: "INR",
-                        price: p.priceRange,
-                      },
                       availability: "https://schema.org/InStock",
                       url,
                     },
@@ -150,168 +140,66 @@ export const Route = createFileRoute("/catalogue")({
   component: CataloguePage,
 });
 
-
-/* ─── icon map ─── */
-const iconMap: Record<string, React.ReactNode> = {
-  grid: <Grid3X3 className="h-4 w-4" />,
-  door: <DoorOpen className="h-4 w-4" />,
-  railing: <Fence className="h-4 w-4" />,
-  temple: <Church className="h-4 w-4" />,
-  art: <Paintbrush className="h-4 w-4" />,
-  mirror: <CircleDot className="h-4 w-4" />,
-  vent: <Wind className="h-4 w-4" />,
-  cog: <Cog className="h-4 w-4" />,
-  gift: <Gift className="h-4 w-4" />,
-  facade: <Building className="h-4 w-4" />,
-  chair: <Armchair className="h-4 w-4" />,
-};
-
-/* ─── animation variants ─── */
-const fadeUp = {
-  hidden: { opacity: 0, y: 30 },
-  show: (i = 0) => ({
-    opacity: 1, y: 0,
-    transition: { duration: 0.6, delay: i * 0.05, ease: [0.4, 0, 0.2, 1] as const },
-  }),
-};
-
-const scaleIn = {
-  hidden: { opacity: 0, scale: 0.92 },
-  show: { opacity: 1, scale: 1, transition: { duration: 0.4, ease: [0.4, 0, 0.2, 1] as const } },
-  exit: { opacity: 0, scale: 0.92, transition: { duration: 0.3 } },
-};
-
-/* ─── Empty state ─── */
-function EmptyState({
-  title,
-  message,
-  onReset,
-  resetLabel = "Clear search",
-}: {
-  title: string;
-  message: string;
-  onReset?: () => void;
-  resetLabel?: string;
-}) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      className="mx-auto max-w-lg text-center py-16 px-6 rounded-2xl border border-dashed border-white/10 bg-white/[0.02]"
-    >
-      <div className="mx-auto mb-4 h-14 w-14 grid place-items-center rounded-full bg-magenta/10 border border-magenta/20 text-magenta">
-        <PackageSearch className="h-6 w-6" />
-      </div>
-      <h3 className="font-display text-xl text-white tracking-wide">{title}</h3>
-      <p className="mt-2 text-metallic font-body text-sm leading-relaxed">{message}</p>
-      {onReset && (
-        <button
-          onClick={onReset}
-          className="mt-5 inline-flex items-center gap-2 px-4 py-2 text-[11px] font-sans-brand uppercase tracking-[0.22em] rounded-full bg-magenta-gradient text-white hover:shadow-magenta transition-all"
-        >
-          {resetLabel} <ArrowRight className="h-3.5 w-3.5" />
-        </button>
-      )}
-    </motion.div>
-  );
-}
-
-/* WebP variants are generated build-time under public/catalogue/ — every
-   jpg/png has a sibling .webp. Returned as the primary `<source>` in a
-   `<picture>` so modern browsers ship the smaller file automatically. */
 function toWebp(src: string): string | null {
   const m = src.match(/^(.+)\.(jpe?g|png)(\?.*)?$/i);
   if (!m) return null;
   return `${m[1]}.webp${m[3] ?? ""}`;
 }
 
-/* ─── Product card (with image loading skeleton) ─── */
+/* ─── Product card ─── */
 function ProductCard({
   product,
   category,
-  idx,
   onOpen,
 }: {
   product: CatalogueProduct;
   category?: CatalogueCategory;
-  idx: number;
   onOpen: () => void;
 }) {
-  const [loaded, setLoaded] = useState(false);
   const webp = toWebp(product.image);
   const alt = category
     ? `${product.name} — ${category.shortName}${product.material ? `, ${product.material}` : ""} by VEEPEE Engineers`
     : `${product.name} by VEEPEE Engineers`;
-  const onKey = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      onOpen();
-    }
-  };
+
   return (
-    <motion.div
-      layout
-      custom={idx}
-      variants={fadeUp}
-      initial="hidden"
-      animate="show"
-      exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.3 } }}
-      role="button"
-      tabIndex={0}
-      aria-label={`View details for ${product.name}`}
-      onKeyDown={onKey}
-      className="group relative aspect-[4/5] overflow-hidden rounded-xl bg-card cursor-pointer border border-white/5 hover:border-magenta/30 transition-all duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0A]"
+    <button
+      type="button"
       onClick={onOpen}
+      className="group block w-full text-left"
+      aria-label={`View details for ${product.name}`}
     >
-      {/* Shimmer skeleton while image loads */}
-      {!loaded && (
-        <div className="absolute inset-0 bg-gradient-to-br from-white/[0.04] via-white/[0.08] to-white/[0.02] animate-pulse" />
-      )}
-      <picture>
-        {webp && <source srcSet={webp} type="image/webp" />}
-        <img
-          src={product.image}
-          alt={alt}
-          loading="lazy"
-          decoding="async"
-          width={640}
-          height={800}
-          sizes="(min-width: 1280px) 300px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-          onLoad={() => setLoaded(true)}
-          onError={() => setLoaded(true)}
-          className={`absolute inset-0 h-full w-full object-cover transition-all duration-[1.2s] group-hover:scale-110 ${
-            loaded ? "opacity-100" : "opacity-0"
-          }`}
-        />
-      </picture>
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent opacity-70 group-hover:opacity-90 transition-opacity duration-500" />
-      {category && (
-        <span className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-magenta/90 text-white text-[9px] font-sans-brand uppercase tracking-[0.25em]">
-          {iconMap[category.icon]}
-          {category.shortName}
+      <div className="relative aspect-[4/5] overflow-hidden rounded bg-[color:var(--raised)]">
+        <picture>
+          {webp ? <source srcSet={webp} type="image/webp" /> : null}
+          <img
+            src={product.image}
+            alt={alt}
+            loading="lazy"
+            decoding="async"
+            width={640}
+            height={800}
+            sizes="(min-width: 1280px) 300px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            className="h-full w-full object-cover transition-opacity duration-300 group-hover:opacity-90"
+          />
+        </picture>
+        <span className="mono absolute left-2 top-2 rounded-sm bg-black/65 px-1.5 py-1 text-[10px] leading-none text-white/85 backdrop-blur-sm">
+          from {product.priceRange.split(/[–-]/)[0].trim()}
         </span>
-      )}
-      <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-sm text-white/90 text-[10px] font-sans-brand tracking-wider border border-white/10">
-        {product.priceRange.split("–")[0]}
-      </span>
-      <div className="absolute bottom-0 left-0 right-0 p-4">
-        <h3 className="font-display text-lg text-white tracking-wide leading-tight">
+      </div>
+
+      <div className="mt-2.5">
+        <h3 className="truncate text-[13.5px] font-medium text-[color:var(--ink)]">
           {product.name}
         </h3>
-        {product.material && (
-          <p className="text-[11px] text-metallic font-body mt-1">{product.material}</p>
-        )}
-        <div className="mt-2 flex items-center gap-2 text-magenta font-sans-brand text-[10px] uppercase tracking-[0.25em] opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-          View Details <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
-        </div>
+        <p className="mt-0.5 truncate text-[12px] text-[color:var(--ink-muted)]">
+          {[category?.shortName, product.material].filter(Boolean).join(" · ")}
+        </p>
       </div>
-      <div className="absolute inset-0 rounded-xl ring-1 ring-inset ring-white/5 group-hover:ring-magenta/20 transition-all duration-500" />
-    </motion.div>
+    </button>
   );
 }
 
-
+/* ─── Lightbox ─── */
 function Lightbox({
   product,
   category,
@@ -328,22 +216,32 @@ function Lightbox({
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const titleId = `lightbox-title-${product.id}`;
-
   const [activeImg, setActiveImg] = useState(product.image);
 
   useEffect(() => {
     setActiveImg(product.image);
   }, [product]);
 
-  // Focus trap + keyboard shortcuts (Escape, ArrowLeft/Right, Tab).
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
     closeBtnRef.current?.focus();
 
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { e.preventDefault(); onClose(); return; }
-      if (e.key === "ArrowRight") { e.preventDefault(); onNext(); return; }
-      if (e.key === "ArrowLeft") { e.preventDefault(); onPrev(); return; }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        onNext();
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        onPrev();
+        return;
+      }
       if (e.key === "Tab" && dialogRef.current) {
         const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
           'a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])',
@@ -351,10 +249,16 @@ function Lightbox({
         if (focusables.length === 0) return;
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
+
     document.addEventListener("keydown", handler);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -371,582 +275,438 @@ function Lightbox({
     : product.name;
 
   return (
-    <motion.div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-xl p-4"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+    <div
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-[rgba(13,13,12,0.9)] sm:items-center sm:p-6"
       onClick={onClose}
     >
-      <motion.div
+      <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative max-w-5xl w-full grid grid-cols-1 lg:grid-cols-[1fr_380px] bg-[#111] rounded-2xl overflow-hidden shadow-2xl border border-white/10"
-        variants={scaleIn}
-        initial="hidden"
-        animate="show"
-        exit="exit"
+        className="relative grid max-h-[92vh] w-full max-w-4xl grid-cols-1 overflow-y-auto rounded-t border hairline bg-[color:var(--background)] sm:rounded-xl lg:grid-cols-[1.15fr_1fr]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Image */}
-        <div className="relative aspect-square lg:aspect-auto bg-black flex flex-col items-center justify-center min-h-[350px] lg:min-h-[550px] pb-16">
-          <div className="w-full h-full flex items-center justify-center p-4">
+        <div className="relative flex flex-col bg-[color:var(--deep)]">
+          <div className="flex min-h-[300px] flex-1 items-center justify-center p-4 sm:min-h-[420px]">
             <picture>
-              {webp && <source srcSet={webp} type="image/webp" />}
+              {webp ? <source srcSet={webp} type="image/webp" /> : null}
               <img
                 src={activeImg}
                 alt={alt}
                 decoding="async"
                 width={1200}
                 height={1200}
-                className="w-full h-full object-contain max-h-[50vh] lg:max-h-[60vh]"
+                className="max-h-[46vh] w-full object-contain sm:max-h-[56vh]"
               />
             </picture>
           </div>
-          {/* Thumbnails strip */}
-          {product.images && product.images.length > 1 && (
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 z-10 max-w-[90%] overflow-x-auto">
-              {product.images.map((img, i) => {
-                const active = activeImg === img;
-                const thumbWebp = toWebp(img);
-                return (
-                  <button
-                    key={i}
-                    onClick={() => setActiveImg(img)}
-                    className={`relative h-10 w-10 rounded overflow-hidden border-2 transition-all ${
-                      active ? "border-magenta scale-105" : "border-transparent opacity-60 hover:opacity-100"
-                    }`}
-                  >
-                    <picture>
-                      {thumbWebp && <source srcSet={thumbWebp} type="image/webp" />}
-                      <img src={img} alt="" className="h-full w-full object-cover" />
-                    </picture>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          {/* Nav arrows */}
-          <button onClick={onPrev} aria-label="Previous product" className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/60 hover:bg-magenta/80 text-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta">
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <button onClick={onNext} aria-label="Next product" className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/60 hover:bg-magenta/80 text-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta">
-            <ChevronRight className="h-5 w-5" />
-          </button>
+
+          <div className="flex items-center justify-between gap-2 border-t border-[color:var(--border)] px-3 py-2">
+            <button
+              type="button"
+              onClick={onPrev}
+              aria-label="Previous product"
+              className="grid h-8 w-8 place-items-center rounded border border-[color:var(--border)] text-[color:var(--ink-muted)] transition-colors hover:text-[color:var(--ink)]"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+
+            {product.images && product.images.length > 1 ? (
+              <div className="flex max-w-[80%] gap-1.5 overflow-x-auto no-scrollbar">
+                {product.images.map((img) => {
+                  const thumbWebp = toWebp(img);
+                  const active = activeImg === img;
+                  return (
+                    <button
+                      key={img}
+                      type="button"
+                      onClick={() => setActiveImg(img)}
+                      aria-label="View image"
+                      aria-pressed={active}
+                      className={`h-10 w-10 shrink-0 overflow-hidden rounded border ${
+                        active
+                          ? "border-[color:var(--accent)]"
+                          : "border-[color:var(--border)] opacity-60 hover:opacity-100"
+                      }`}
+                    >
+                      <picture>
+                        {thumbWebp ? <source srcSet={thumbWebp} type="image/webp" /> : null}
+                        <img src={img} alt="" className="h-full w-full object-cover" />
+                      </picture>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <span className="mono text-[10px] text-[color:var(--ink-muted)]">
+                {category?.shortName ?? "Catalogue"}
+              </span>
+            )}
+
+            <button
+              type="button"
+              onClick={onNext}
+              aria-label="Next product"
+              className="grid h-8 w-8 place-items-center rounded border border-[color:var(--border)] text-[color:var(--ink-muted)] transition-colors hover:text-[color:var(--ink)]"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
-        {/* Detail panel */}
-        <div className="p-8 flex flex-col gap-5">
-          {category && (
-            <span className="inline-flex items-center gap-2 text-magenta font-sans-brand text-[10px] uppercase tracking-[0.3em]">
-              {iconMap[category.icon]} {category.shortName}
-            </span>
-          )}
-          <h3 id={titleId} className="font-display text-3xl text-white tracking-wide">{product.name}</h3>
-
-          {product.material && (
-            <div className="text-metallic text-sm font-body">
-              <span className="text-white/50">Material:</span> {product.material}
+        <div className="flex flex-col p-5 sm:p-6">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              {category ? (
+                <p className="mono text-[10px] text-[color:var(--ink-muted)]">
+                  {category.shortName}
+                </p>
+              ) : null}
+              <h2
+                id={titleId}
+                className="mt-1 text-[20px] font-medium leading-snug tracking-[-0.01em] text-[color:var(--ink)]"
+              >
+                {product.name}
+              </h2>
             </div>
-          )}
-
-          <div className="flex items-center gap-2 mt-1">
-            <IndianRupee className="h-4 w-4 text-magenta" />
-            <span className="font-display text-xl text-white">{product.priceRange}</span>
+            <button
+              ref={closeBtnRef}
+              type="button"
+              onClick={onClose}
+              aria-label="Close product details"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded border hairline text-[color:var(--ink-muted)] transition-colors hover:text-[color:var(--ink)]"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
 
-          <p className="text-metallic text-sm leading-relaxed font-body mt-2">
-            Pricing varies based on design complexity, sheet thickness, and material grade.
-            Contact us for an exact quote tailored to your project requirements.
+          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-y hairline py-3">
+            <div>
+              <div className="text-[11px] text-[color:var(--ink-muted)]">Price range</div>
+              <div className="mono mt-0.5 text-[14px] text-[color:var(--ink)]">
+                {product.priceRange}
+              </div>
+            </div>
+            {product.material ? (
+              <div>
+                <div className="text-[11px] text-[color:var(--ink-muted)]">Material</div>
+                <div className="mt-0.5 text-[13px] text-[color:var(--ink-soft)]">
+                  {product.material}
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          <p className="mt-4 text-[13px] leading-relaxed text-[color:var(--ink-soft)]">
+            {product.description ??
+              "Pricing depends on design complexity, sheet thickness and material grade. Send the drawing or a reference image for an exact quote."}
           </p>
 
-          <div className="mt-auto flex flex-col gap-3 pt-4">
+          <WorkTag code={`VP-${product.id.slice(0, 6).toUpperCase()}`} items={["Made to order"]} className="mt-4" />
+
+          <div className="mt-auto flex flex-col gap-2 pt-6">
             <a
-              href="https://wa.me/919125142400?text=Hi%2C%20I%27m%20interested%20in%20your%20product%3A%20"
+              href={`https://wa.me/919125142400?text=${encodeURIComponent(
+                `Hi, I'm interested in this product from your catalogue: ${product.name} (${product.priceRange}).`,
+              )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 px-5 py-3 bg-[#25D366] text-white font-sans-brand text-sm uppercase tracking-[0.15em] rounded-lg hover:bg-[#1ebe5a] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta"
+              className="btn btn-secondary justify-start"
             >
-              <Phone className="h-4 w-4" /> WhatsApp Enquiry
+              <Phone className="h-4 w-4" aria-hidden />
+              Enquire on WhatsApp
             </a>
-            <a
-              href="/#contact"
-              className="flex items-center justify-center gap-2 px-5 py-3 bg-magenta-gradient text-white font-sans-brand text-sm uppercase tracking-[0.15em] rounded-lg hover:shadow-magenta transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta"
-            >
-              Get Detailed Quote <ArrowRight className="h-4 w-4" />
+            <a href="/#contact" className="btn btn-primary justify-start">
+              Request a detailed quote
+              <ArrowRight className="h-4 w-4" aria-hidden />
             </a>
           </div>
         </div>
-
-        {/* Close */}
-        <button
-          ref={closeBtnRef}
-          onClick={onClose}
-          aria-label="Close product details"
-          className="absolute top-4 right-4 p-2 rounded-full bg-black/60 hover:bg-magenta text-white transition-all z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta"
-        >
-          <X className="h-5 w-5" />
-        </button>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }
 
-/* ─── Main Page ─── */
+/* ─── Page ─── */
 function CataloguePage() {
   const search = useSearch({ from: "/catalogue" });
   const [activeCategory, setActiveCategory] = useState<string>(search.cat ?? "all");
-  const [activeGroup, setActiveGroup] = useState<"all" | "architectural" | "industrial" | "decor" | "services">("all");
+  const [activeGroup, setActiveGroup] = useState<GroupId>("all");
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [query, setQuery] = useState<string>(search.q ?? "");
   const filterRef = useRef<HTMLDivElement>(null);
 
-  // React to nav-driven ?cat= changes.
   useEffect(() => {
     if (search.cat) {
       setActiveCategory(search.cat);
       const cat = categories.find((c) => c.id === search.cat);
-      if (cat?.group) setActiveGroup(cat.group as typeof activeGroup);
+      if (cat?.group) setActiveGroup(cat.group as GroupId);
     }
   }, [search.cat]);
 
-  // Product-only categories, filtered by the active group.
-  const productCategories = categories.filter((c) => (c.type ?? "product") === "product");
-  const visibleCategories = activeGroup === "all"
-    ? productCategories
-    : productCategories.filter((c) => c.group === activeGroup);
-
-  const q = query.trim().toLowerCase();
-
-  const visibleAll = useMemo(() => getVisibleProducts(), []);
-
-  const baseProducts = useMemo(
-    () =>
-      activeCategory === "all"
-        ? (activeGroup === "all"
-            ? visibleAll
-            : visibleAll.filter((p) => {
-                const cid = resolveCategoryId(p);
-                if (cid === HIDDEN_FROM_CATALOGUE) return false;
-                const cat = categories.find((c) => c.id === cid);
-                return cat?.group === activeGroup;
-              }))
-        : getProductsByCategory(activeCategory),
-    [activeCategory, activeGroup, visibleAll],
+  const productCategories = useMemo(
+    () => categories.filter((c) => (c.type ?? "product") === "product"),
+    [],
   );
 
-  // Landing-tile mode: architectural group has many sub-categories with
-  // very different aesthetics — show category tiles instead of one giant
-  // wall of mixed products. Prevents the "laser-cut mashup" chaos.
-  const showLandingTiles =
-    activeCategory === "all" && (activeGroup === "architectural" || activeGroup === "decor");
+  const visibleCategories = useMemo(
+    () =>
+      activeGroup === "all"
+        ? productCategories
+        : productCategories.filter((c) => c.group === activeGroup),
+    [activeGroup, productCategories],
+  );
+
+  const visibleAll = useMemo(() => getVisibleProducts(), []);
+  const q = query.trim().toLowerCase();
+
+  const baseProducts = useMemo(() => {
+    if (activeCategory !== "all") {
+      return visibleAll.filter((p) => resolveCategoryId(p) === activeCategory);
+    }
+    if (activeGroup === "all") return visibleAll;
+    return visibleAll.filter((p) => {
+      const cat = categories.find((c) => c.id === resolveCategoryId(p));
+      return cat?.group === activeGroup;
+    });
+  }, [activeCategory, activeGroup, visibleAll]);
 
   const filteredProducts = useMemo(() => {
     if (!q) return baseProducts;
     return baseProducts.filter((p) => {
-      const cid = resolveCategoryId(p);
-      const cat = categories.find((c) => c.id === cid);
-      return (
-        p.name.toLowerCase().includes(q) ||
-        (p.material?.toLowerCase().includes(q) ?? false) ||
-        (cat?.name.toLowerCase().includes(q) ?? false) ||
-        (cat?.shortName.toLowerCase().includes(q) ?? false)
-      );
+      const cat = categories.find((c) => c.id === resolveCategoryId(p));
+      const haystack = [p.name, p.material, p.description, p.priceRange, cat?.name, cat?.shortName]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(q);
     });
   }, [baseProducts, q]);
 
-  // Category tile counts (only among visible / non-hidden products).
   const categoryCounts = useMemo(() => {
-    const map = new Map<string, { count: number; cover?: string }>();
+    const map: Record<string, number> = {};
     for (const p of visibleAll) {
-      const cid = resolveCategoryId(p);
-      const entry = map.get(cid) ?? { count: 0, cover: undefined };
-      entry.count += 1;
-      if (!entry.cover) entry.cover = p.image;
-      map.set(cid, entry);
+      const id = resolveCategoryId(p);
+      map[id] = (map[id] ?? 0) + 1;
     }
     return map;
   }, [visibleAll]);
 
-
   const openLightbox = useCallback((idx: number) => setLightboxIdx(idx), []);
   const closeLightbox = useCallback(() => setLightboxIdx(null), []);
-
   const navigateLightbox = useCallback(
-    (dir: 1 | -1) => {
-      if (lightboxIdx === null) return;
-      const len = filteredProducts.length;
-      if (len === 0) return;
-      setLightboxIdx((lightboxIdx + dir + len) % len);
+    (dir: number) => {
+      setLightboxIdx((current) => {
+        if (current === null) return current;
+        const len = filteredProducts.length;
+        if (len === 0) return current;
+        return (current + dir + len) % len;
+      });
     },
-    [lightboxIdx, filteredProducts.length]
+    [filteredProducts.length],
   );
 
-  const activeCat = categories.find((c) => c.id === activeCategory);
+  function selectGroup(group: GroupId) {
+    setActiveGroup(group);
+    setActiveCategory("all");
+  }
 
-  const groups: { id: typeof activeGroup; label: string }[] = [
-    { id: "all", label: "All" },
-    { id: "architectural", label: "Architectural & Laser-Cut" },
-    { id: "industrial", label: "Pipeline · Fabricated · Loco" },
-    { id: "decor", label: "Décor & Art" },
-    { id: "services", label: "Services" },
-  ];
+  function resetFilters() {
+    setActiveCategory("all");
+    setActiveGroup("all");
+    setQuery("");
+  }
 
-
-
+  const activeCategoryName =
+    activeCategory === "all"
+      ? null
+      : categories.find((c) => c.id === activeCategory)?.name ?? null;
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-white overflow-x-hidden">
+    <div className="min-h-screen bg-[color:var(--background)] text-[color:var(--ink)]">
       <SiteHeader />
 
-      {/* ── HERO ── */}
-      <section className="relative pt-32 pb-20 bg-near-black overflow-hidden">
-        <LogoWatermark opacity={0.08} size={700} position="top-right" glow={true} className="z-[1]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(212,20,142,0.08),transparent_70%)]" />
-        <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")" }} />
+      <main id="main">
+        <section className="border-b hairline bg-[color:var(--deep)]">
+          <div className="shell py-12 md:py-16">
+            <nav className="mono flex items-center gap-2 text-[11px] text-[color:var(--ink-muted)]" aria-label="Breadcrumb">
+              <a href="/" className="hover:text-[color:var(--ink)]">
+                Home
+              </a>
+              <span aria-hidden>/</span>
+              <span className="text-[color:var(--ink-soft)]">Catalogue</span>
+            </nav>
 
-        <div className="relative mx-auto max-w-[1400px] px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            <div className="flex items-center gap-3 text-magenta font-sans-brand text-[11px] uppercase tracking-[0.35em] mb-6">
-              <div className="w-8 h-px bg-magenta" />
-              Product Catalogue
-            </div>
-            <h1 className="font-display text-5xl sm:text-6xl md:text-8xl leading-[0.92] max-w-4xl">
-              Precision Crafted{" "}
-              <span className="text-gradient-magenta">Metal Art</span>
+            <h1 className="mt-5 max-w-3xl text-[clamp(2rem,4.5vw,3.4rem)] font-medium leading-[1.02] tracking-[-0.035em]">
+              Steel, cut and finished. Priced by the piece.
             </h1>
-            <p className="mt-6 text-metallic font-body text-lg max-w-2xl leading-relaxed">
-              Explore our collection of {products.length}+ CNC laser-cut products — from architectural
-              jaali screens and designer gates to temple panels and bespoke shadow art.
-              Every piece is precision-crafted at our Varanasi facility.
+            <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-[color:var(--ink-soft)]">
+              Architectural and industrial work made in the Varanasi workshop. Every
+              design can be resized, made in a different material or combined with
+              another — the prices are a starting range, not a fixed list.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <span className="px-3 py-1.5 border border-white/10 rounded text-[10px] font-sans-brand uppercase tracking-[0.2em] text-metallic">
-                {categories.length} Categories
-              </span>
-              <span className="px-3 py-1.5 border border-white/10 rounded text-[10px] font-sans-brand uppercase tracking-[0.2em] text-metallic">
-                {products.length}+ Products
-              </span>
-              <span className="px-3 py-1.5 border border-white/10 rounded text-[10px] font-sans-brand uppercase tracking-[0.2em] text-metallic">
-                Custom Orders Welcome
-              </span>
-            </div>
-            <div className="mt-6">
-              <BrochureDownloadButton />
-            </div>
-          </motion.div>
-        </div>
-      </section>
 
-      {/* ── FILTER BAR ── */}
-      <section className="sticky top-[64px] z-40 bg-[#0A0A0A]/95 backdrop-blur-lg border-b border-white/5">
-        <div className="mx-auto max-w-[1400px] px-6 py-3 flex flex-col gap-3">
-          <div className="flex items-center gap-3 flex-wrap">
-            <Link
-              to="/facilities"
-              className="inline-flex items-center gap-2 px-4 py-2 text-[10px] font-sans-brand uppercase tracking-[0.22em] rounded-full border border-magenta/40 text-magenta hover:bg-magenta/10 transition-all"
-            >
-              <Factory className="h-3.5 w-3.5" /> View Our Plant & Machinery
-            </Link>
-
-
-            {/* Live search */}
-            <div className="relative flex-1 min-w-[200px] max-w-md ml-auto">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-metallic/60 pointer-events-none" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search products, materials, categories…"
-                aria-label="Search catalogue"
-                className="w-full pl-9 pr-9 py-2 rounded-full bg-white/[0.04] border border-white/10 focus:border-magenta/60 focus:ring-2 focus:ring-magenta/20 outline-none text-sm text-white placeholder:text-metallic/50 font-body transition-all"
-              />
-              {query && (
-                <button
-                  onClick={() => setQuery("")}
-                  aria-label="Clear search"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-metallic hover:text-white hover:bg-white/10"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
+            <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
+              {[
+                [`${visibleAll.length}`, "designs in the catalogue"],
+                [`${productCategories.length}`, "product categories"],
+                ["7–10 days", "typical lead time"],
+              ].map(([value, label]) => (
+                <div key={label} className="border-l hairline pl-4">
+                  <dt className="mono text-[16px] text-[color:var(--ink)]">{value}</dt>
+                  <dd className="mt-0.5 text-[12px] text-[color:var(--ink-muted)]">{label}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
+        </section>
 
-          {/* Group tabs */}
-          <div role="tablist" aria-label="Product group" className="flex gap-2 overflow-x-auto scrollbar-hide">
-            {groups.map((g) => {
-              const active = activeGroup === g.id;
-              return (
-                <button
-                  key={g.id}
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => { setActiveGroup(g.id); setActiveCategory("all"); }}
-                  className={`relative shrink-0 px-3.5 py-1.5 text-[10px] font-sans-brand uppercase tracking-[0.22em] rounded-md border transition-all whitespace-nowrap ${
-                    active
-                      ? "border-magenta text-white bg-magenta/15 shadow-[0_0_0_1px_rgba(212,20,142,0.4)]"
-                      : "border-white/10 text-metallic/70 hover:text-white hover:border-white/25 hover:bg-white/[0.03]"
-                  }`}
-                >
-                  {g.label}
-                  {active && (
-                    <span className="absolute -bottom-[7px] left-1/2 -translate-x-1/2 h-[2px] w-6 bg-magenta rounded-full" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Sub-category chips */}
-          <div ref={filterRef} className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-            <button
-              onClick={() => setActiveCategory("all")}
-              aria-pressed={activeCategory === "all"}
-              className={`shrink-0 px-4 py-2.5 text-[11px] font-sans-brand uppercase tracking-[0.2em] rounded-full border transition-all whitespace-nowrap ${
-                activeCategory === "all"
-                  ? "bg-magenta-gradient text-white border-transparent shadow-magenta ring-1 ring-magenta/40"
-                  : "border-white/15 text-metallic hover:border-magenta hover:text-white"
-              }`}
-            >
-              All in Group
-            </button>
-            {visibleCategories.map((cat) => {
-              const active = activeCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => setActiveCategory(cat.id)}
-                  aria-pressed={active}
-                  className={`shrink-0 flex items-center gap-2 px-4 py-2.5 text-[11px] font-sans-brand uppercase tracking-[0.2em] rounded-full border transition-all whitespace-nowrap ${
-                    active
-                      ? "bg-magenta-gradient text-white border-transparent shadow-magenta ring-1 ring-magenta/40"
-                      : "border-white/15 text-metallic hover:border-magenta hover:text-white"
-                  }`}
-                >
-                  {iconMap[cat.icon]}
-                  {cat.shortName}
-                </button>
-              );
-            })}
-          </div>
-
-        </div>
-      </section>
-
-
-
-      {/* ── Category Description ── */}
-      <AnimatePresence mode="wait">
-        {activeCat && (
-          <motion.section
-            key={activeCat.id}
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="bg-[#0F0F0F] border-b border-white/5 overflow-hidden"
-          >
-            <div className="mx-auto max-w-[1400px] px-6 py-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
-                <h2 className="font-display text-2xl text-white tracking-wide">
-                  {activeCat.name}
-                </h2>
-                <p className="text-metallic font-body text-sm mt-1 max-w-xl">
-                  {activeCat.description}
-                </p>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="px-4 py-2 rounded-lg bg-magenta/10 border border-magenta/20 font-display text-lg text-magenta">
-                  {activeCat.priceLabel}
-                  <span className="text-sm text-magenta/70">{activeCat.priceUnit}</span>
-                </span>
-              </div>
-            </div>
-          </motion.section>
-        )}
-      </AnimatePresence>
-
-      {/* ── LANDING TILES: shown for Architectural / Décor groups when no
-             specific sub-category is picked. Prevents laser-cut chaos. ── */}
-      {showLandingTiles && !q && (
-        <section className="py-12 bg-[#0A0A0A]">
-          <div className="mx-auto max-w-[1400px] px-6">
-            <div className="mb-8">
-              <h2 className="font-display text-3xl md:text-4xl text-white">
-                {activeGroup === "architectural" ? "Laser-Cut Designs" : "Décor & Art"}
-                <span className="text-gradient-magenta"> · Segregated by Item</span>
-              </h2>
-              <p className="mt-2 text-metallic font-body text-sm max-w-2xl">
-                Each item type has its own gallery — no mashup. Tap a tile to see the full sub-category.
-              </p>
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {visibleCategories.map((cat, i) => {
-                const info = categoryCounts.get(cat.id);
-                if (!info || info.count === 0) return null;
-                return (
-                  <motion.button
-                    key={cat.id}
-                    custom={i}
-                    variants={fadeUp}
-                    initial="hidden"
-                    whileInView="show"
-                    viewport={{ once: true, margin: "-40px" }}
-                    onClick={() => setActiveCategory(cat.id)}
-                    aria-label={`Open ${cat.name} gallery — ${info.count} items`}
-                    className="group relative aspect-[4/5] overflow-hidden rounded-xl bg-card border border-white/5 hover:border-magenta/40 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0A]"
+        <section className="section">
+          <div className="shell">
+            {/* Controls */}
+            <div ref={filterRef} className="grid gap-4 md:grid-cols-[minmax(0,320px)_1fr] md:items-center">
+              <div className="relative">
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[color:var(--ink-muted)]"
+                  aria-hidden
+                />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search products or materials"
+                  aria-label="Search catalogue"
+                  className="field pl-9"
+                />
+                {query ? (
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    aria-label="Clear search"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[color:var(--ink-muted)] hover:text-[color:var(--ink)]"
                   >
-                    <picture>
-                      {info.cover && toWebp(info.cover) && (
-                        <source srcSet={toWebp(info.cover)!} type="image/webp" />
-                      )}
-                      <img
-                        src={info.cover}
-                        alt={`${cat.name} — sample product from VEEPEE Engineers laser-cut catalogue`}
-                        loading="lazy"
-                        decoding="async"
-                        width={640}
-                        height={800}
-                        sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
-                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-110"
-                      />
-                    </picture>
-                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-                    <span className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-magenta/90 text-white text-[9px] font-sans-brand uppercase tracking-[0.25em]">
-                      {iconMap[cat.icon]} {info.count} items
-                    </span>
-                    <div className="absolute bottom-0 left-0 right-0 p-4">
-                      <h3 className="font-display text-lg text-white tracking-wide leading-tight">
-                        {cat.shortName}
-                      </h3>
-                      <p className="mt-1 text-[10px] font-sans-brand uppercase tracking-[0.22em] text-magenta">
-                        {cat.priceLabel}{cat.priceUnit}
-                      </p>
-                      <div className="mt-2 flex items-center gap-2 text-magenta font-sans-brand text-[10px] uppercase tracking-[0.25em] opacity-0 group-hover:opacity-100 transition-opacity">
-                        Open gallery <ArrowRight className="h-3 w-3" />
-                      </div>
-                    </div>
-                  </motion.button>
-                );
-              })}
+                    <X className="h-4 w-4" />
+                  </button>
+                ) : null}
+              </div>
+
+              <div className="-mx-6 overflow-x-auto px-6 md:mx-0 md:px-0 no-scrollbar">
+                <div className="flex min-w-max gap-2">
+                  {groups.map((g) => (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => selectGroup(g.id)}
+                      aria-pressed={activeGroup === g.id}
+                      className="chip"
+                    >
+                      {g.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-5 border-t hairline pt-4">
+              <div className="-mx-6 overflow-x-auto px-6 no-scrollbar">
+                <div className="flex min-w-max gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveCategory("all")}
+                    aria-pressed={activeCategory === "all"}
+                    className="chip"
+                  >
+                    All categories
+                  </button>
+                  {visibleCategories.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setActiveCategory(c.id)}
+                      aria-pressed={activeCategory === c.id}
+                      className="chip"
+                    >
+                      {c.shortName}
+                      <span className="mono text-[10px] opacity-60">
+                        {categoryCounts[c.id] ?? 0}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-baseline justify-between gap-3">
+              <p className="mono text-[11px] text-[color:var(--ink-muted)]">
+                {filteredProducts.length} result{filteredProducts.length === 1 ? "" : "s"}
+                {activeCategoryName ? ` in ${activeCategoryName}` : ""}
+                {q ? ` for “${query}”` : ""}
+              </p>
+              {activeCategory !== "all" || activeGroup !== "all" || query ? (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="mono text-[11px] text-[color:var(--ink-soft)] underline underline-offset-2 hover:text-[color:var(--ink)]"
+                >
+                  Clear filters
+                </button>
+              ) : null}
+            </div>
+
+            {filteredProducts.length > 0 ? (
+              <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 xl:grid-cols-4">
+                {filteredProducts.map((product, idx) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    category={categories.find((c) => c.id === resolveCategoryId(product))}
+                    onOpen={() => openLightbox(idx)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="mt-10 max-w-md border-t hairline py-8">
+                <h2 className="text-[16px] font-medium text-[color:var(--ink)]">
+                  Nothing matches that search.
+                </h2>
+                <p className="mt-2 text-[13px] leading-relaxed text-[color:var(--ink-soft)]">
+                  Try a material like “MS” or “SS”, or clear the filters to see the full
+                  catalogue.
+                </p>
+                <button type="button" onClick={resetFilters} className="btn btn-secondary btn-sm mt-4">
+                  Clear filters
+                </button>
+              </div>
+            )}
+
+            <div className="mt-14 flex flex-wrap items-center gap-4 border-t hairline pt-6">
+              <BrochureDownloadButton label="Download brochure (PDF)" />
+              <a href="/#contact" className="btn btn-primary">
+                Ask for a quote
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </a>
+              <p className="max-w-sm text-[12px] leading-relaxed text-[color:var(--ink-muted)]">
+                Prices are indicative ranges in INR, ex-works Varanasi. GST and freight
+                quoted separately.
+              </p>
             </div>
           </div>
         </section>
-      )}
-
-      {/* ── PRODUCT GRID ── */}
-      {!showLandingTiles && (
-      <section className="py-12 bg-[#0A0A0A]">
-
-        <div className="mx-auto max-w-[1400px] px-6">
-          <div className="mb-6 text-metallic font-body text-sm flex items-center gap-2 flex-wrap">
-            <span>Showing {filteredProducts.length} product{filteredProducts.length !== 1 ? "s" : ""}</span>
-            {q && (
-              <span className="text-metallic/70">
-                for “<span className="text-white">{query}</span>”
-              </span>
-            )}
-          </div>
-
-          {filteredProducts.length > 0 ? (
-            <motion.div
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
-              layout
-            >
-              <AnimatePresence mode="popLayout">
-                {filteredProducts.map((product, idx) => {
-                  const cat = categories.find((c) => c.id === product.categoryId);
-                  return (
-                    <ProductCard
-                      key={product.id}
-                      product={product}
-                      category={cat}
-                      idx={idx}
-                      onOpen={() => openLightbox(idx)}
-                    />
-                  );
-                })}
-              </AnimatePresence>
-            </motion.div>
-          ) : (
-            <EmptyState
-              title={q ? "No products match your search" : "No products in this category yet"}
-              message={
-                q
-                  ? `We couldn't find any product matching "${query}". Try a different keyword or clear filters.`
-                  : "This category is being catalogued. Check back soon or reach out for custom work — we build to spec."
-              }
-              onReset={q ? () => setQuery("") : () => { setActiveCategory("all"); setActiveGroup("all"); }}
-              resetLabel={q ? "Clear search" : "View all products"}
-            />
-          )}
-        </div>
-      </section>
-      )}
-
-
-
-      {/* ── CTA BANNER ── */}
-
-      <section className="py-20 bg-gradient-to-b from-[#0A0A0A] to-near-black">
-        <div className="mx-auto max-w-[1400px] px-6 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-          >
-            <h2 className="font-display text-4xl md:text-6xl text-white">
-              Don't see your design?{" "}
-              <span className="text-gradient-magenta">We create custom.</span>
-            </h2>
-            <p className="mt-4 text-metallic font-body text-lg max-w-xl mx-auto">
-              Share your vision or CAD file and we'll laser-cut it to perfection.
-              Custom orders start from just ₹50/sq ft for job work.
-            </p>
-            <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-              <a
-                href="https://wa.me/919125142400?text=Hi%2C%20I%20want%20a%20custom%20laser-cut%20design."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#25D366] text-white font-sans-brand text-sm uppercase tracking-[0.15em] rounded-lg hover:bg-[#1ebe5a] transition-all"
-              >
-                <Phone className="h-4 w-4" /> WhatsApp Us
-              </a>
-              <a
-                href="/#contact"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-magenta-gradient text-white font-sans-brand text-sm uppercase tracking-[0.15em] rounded-lg hover:shadow-magenta transition-all"
-              >
-                Get Custom Quote <ArrowRight className="h-4 w-4" />
-              </a>
-            </div>
-          </motion.div>
-        </div>
-      </section>
+      </main>
 
       <SiteFooter />
       <WhatsAppFloat />
 
-      {/* ── LIGHTBOX ── */}
-      <AnimatePresence>
-        {lightboxIdx !== null && filteredProducts[lightboxIdx] && (
-          <Lightbox
-            product={filteredProducts[lightboxIdx]}
-            category={categories.find(
-              (c) => c.id === filteredProducts[lightboxIdx].categoryId
-            )}
-            onClose={closeLightbox}
-            onPrev={() => navigateLightbox(-1)}
-            onNext={() => navigateLightbox(1)}
-          />
-        )}
-      </AnimatePresence>
+      {lightboxIdx !== null && filteredProducts[lightboxIdx] ? (
+        <Lightbox
+          product={filteredProducts[lightboxIdx]}
+          category={categories.find((c) => c.id === resolveCategoryId(filteredProducts[lightboxIdx]))}
+          onClose={closeLightbox}
+          onPrev={() => navigateLightbox(-1)}
+          onNext={() => navigateLightbox(1)}
+        />
+      ) : null}
     </div>
   );
 }

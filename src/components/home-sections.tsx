@@ -1,210 +1,120 @@
-import { motion, useScroll, useTransform, useInView } from "framer-motion";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
-  ChevronDown, Cog, Hammer, Shield,
-  Wrench, ArrowRight, MessageCircle, Phone, Mail,
-  Star, MapPin, CheckCircle2, Sparkles, Layers,
+  ArrowRight,
+  CheckCircle2,
+  ChevronDown,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Plus,
 } from "lucide-react";
 import { ContactForm } from "@/components/contact-form";
 import { BrochureDownloadButton } from "@/components/brochure-download-button";
 import { ServiceImage } from "@/components/service-image";
-import { MagneticButton } from "@/components/ui/magnetic-button";
-import { RevealText } from "@/components/ui/reveal-text";
-import { LogoWatermark } from "@/components/ui/logo-watermark";
+import { WorkTag, Eyebrow as Label } from "@/components/ui/work-tag";
 import { listServices } from "@/lib/services.functions";
 import { getServiceIcon } from "@/lib/service-icons";
-import { LazyClientCanvas } from "@/components/three/lazy";
-import { LazyHeroScene } from "@/components/three/lazy";
-import { LazyFloatingIcon } from "@/components/three/lazy";
-import { LazyProductModel } from "@/components/three/lazy";
-import { LazyProcessPipeline } from "@/components/three/lazy";
-import { LazyWorkshopScene } from "@/components/three/lazy";
-import { LazyContactGear } from "@/components/three/lazy";
-import { categories as catalogueCategories, products as catalogueProducts, resolveCategoryId } from "@/data/catalogue-data";
+import {
+  categories as catalogueCategories,
+  products as catalogueProducts,
+  resolveCategoryId,
+} from "@/data/catalogue-data";
 
 const heroBanner = "/assets/banners/laser-cutting-hero.webp";
 const workshopBanner = "/assets/banners/industrial-manufacturing-hero.webp";
-const productJaali = "/catalogue/jaali-screens/jaali-1.webp";
-const productIndustrial = "/catalogue/generated/p_fb_1.webp";
 const productGate = "/catalogue/gates/designer-gate-peacock.png";
 const productRailing = "/catalogue/railings/railing-1.webp";
 const projectHero = "/catalogue/self-designing-facades/facade-sample.png";
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 30 },
-  show: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.8, delay: i * 0.1, ease: [0.4, 0, 0.2, 1] as const },
-  }),
-};
-
 /* ─────────── HERO ─────────── */
 export function Hero() {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollY } = useScroll();
-  const y = useTransform(scrollY, [0, 800], [0, 200]);
-  const opacity = useTransform(scrollY, [0, 500], [1, 0]);
-
   return (
-    <section
-      ref={ref}
-      className="relative min-h-[100svh] md:min-h-[700px] md:h-screen w-full overflow-hidden bg-black"
-      style={{
-        paddingTop: "env(safe-area-inset-top)",
-        paddingBottom: "env(safe-area-inset-bottom)",
-        paddingLeft: "env(safe-area-inset-left)",
-        paddingRight: "env(safe-area-inset-right)",
-      }}
-    >
-      {/* 3D Laser Scene */}
-      <LazyClientCanvas
-        className="absolute inset-0 z-0"
-        cameraPosition={[0, 0, 5]}
-        cameraFov={60}
-        interactive={true}
-      >
-        <LazyHeroScene />
-      </LazyClientCanvas>
+    <section className="relative isolate overflow-hidden bg-[color:var(--deep)]">
+      <img
+        src={heroBanner}
+        alt="A fiber laser cutting a sheet of steel, sparks at the kerf"
+        className="absolute inset-0 h-full w-full object-cover object-[65%_center]"
+        fetchPriority="high"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(90deg, var(--deep) 0%, rgba(13,13,12,0.94) 38%, rgba(13,13,12,0.72) 64%, rgba(13,13,12,0.45) 100%)",
+        }}
+      />
+      <div
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 h-40"
+        style={{ background: "linear-gradient(180deg, rgba(13,13,12,0) 0%, rgba(13,13,12,0.85) 100%)" }}
+      />
 
-      {/* Watermark */}
-      <LogoWatermark size={850} glow={true} position="center" className="z-[1]" />
+      <div className="shell relative flex min-h-[620px] flex-col justify-end pb-12 pt-28 md:min-h-[700px] md:pt-32">
+        <p className="mono flex items-center gap-2.5 text-[11px] tracking-[0.04em] text-[color:var(--ink-muted)]">
+          <span className="inline-block h-1 w-1 bg-[color:var(--accent)]" aria-hidden />
+          Varanasi · metal fabrication since 1976
+        </p>
 
+        <h1 className="mt-6 max-w-4xl text-[clamp(2.5rem,7vw,5.5rem)] font-medium leading-[0.94] tracking-[-0.04em] text-[color:var(--ink)]">
+          Steel cut, bent
+          <br />
+          and <span className="text-[color:var(--accent-ink)]">finished</span> in Varanasi.
+        </h1>
 
+        <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-[color:var(--ink-soft)] md:text-base">
+          Laser cutting, CNC fabrication and architectural metalwork from a workshop that has
+          run in Maheshpur Industrial Estate since 1976.
+        </p>
 
-      {/* Cinematic background (fallback / overlay) */}
-      <motion.div style={{ y }} className="absolute inset-0 z-[1]">
-        <img
-          src={heroBanner}
-          alt="Fiber laser cutting steel with sparks flying"
-          className="h-full w-full object-cover scale-110 opacity-40"
-        />
-        <div className="absolute inset-0" style={{ background: "var(--gradient-overlay)" }} />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black" />
-      </motion.div>
-
-      {/* Grid overlay */}
-      <div className="absolute inset-0 grid-overlay opacity-30 z-[1]" />
-
-      {/* Side rule */}
-      <div className="absolute left-6 top-0 bottom-0 hidden md:flex flex-col justify-between py-32 pointer-events-none">
-        <span className="font-sans-brand text-[10px] tracking-[0.4em] text-metallic [writing-mode:vertical-rl] rotate-180">EST · 1976 · VARANASI</span>
-        <span className="font-sans-brand text-[10px] tracking-[0.4em] text-magenta [writing-mode:vertical-rl] rotate-180">SCENE 01 / LASER</span>
-      </div>
-      <div className="absolute right-6 top-0 bottom-0 hidden md:flex flex-col justify-between py-32 pointer-events-none">
-        <span className="font-sans-brand text-[10px] tracking-[0.4em] text-metallic [writing-mode:vertical-rl]">N 25.3°  ·  E 82.9°</span>
-        <span className="font-sans-brand text-[10px] tracking-[0.4em] text-metallic [writing-mode:vertical-rl]">REC ● 00:00:42</span>
-      </div>
-
-      {/* Content — pointer-events pass through empty areas so drag reaches the canvas;
-          interactive children re-enable events. */}
-      <motion.div style={{ opacity }} className="relative z-10 flex h-full items-center pointer-events-none">
-        <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-6 md:px-16 [&_a]:pointer-events-auto">
-
-          <div className="max-w-4xl">
-            <div className="hero-fade hero-fade-1 flex items-center gap-3 mb-5 sm:mb-8 mt-16 sm:mt-0">
-              <span className="h-px w-6 sm:w-12 bg-magenta shrink-0" />
-              <span className="font-sans-brand text-[9px] sm:text-xs tracking-[0.25em] sm:tracking-[0.4em] text-magenta uppercase whitespace-nowrap">
-                <span className="sm:hidden">Since 1976 · Varanasi</span>
-                <span className="hidden sm:inline">Precision Engineering · Since 1976</span>
-              </span>
-            </div>
-
-            {/* Visually-hidden semantic H1 for SEO — the display heading below is decorative */}
-            <h1 className="sr-only">
-              Metal Fabricator &amp; Laser Cutting Services in Varanasi, Uttar Pradesh | VEEPEE Engineers
-            </h1>
-            <p
-              aria-hidden="true"
-              className="hero-fade hero-fade-2 font-display text-[clamp(2.25rem,12vw,8.5rem)] md:text-[8.5vw] lg:text-[7.5rem] leading-[0.9] text-white break-words"
-            >
-              ENGINEERING
-              <br />
-              <span className="text-gradient-magenta">PRECISION.</span>
-            </p>
-            <p
-              aria-hidden="true"
-              className="hero-fade hero-fade-3 font-display text-[clamp(1.5rem,8vw,6rem)] md:text-[6vw] lg:text-[5.5rem] leading-[0.95] text-metallic/80 mt-1"
-            >
-              DELIVERING EXCELLENCE.
-            </p>
-
-            <p
-              className="hero-fade hero-fade-4 mt-6 sm:mt-8 max-w-2xl font-sans-brand text-sm sm:text-base md:text-lg tracking-wide text-metallic"
-            >
-              Laser Cutting · CNC Fabrication · Pipeline · Fabricated & Loco Products · Architectural Metal.
-              Built on precision. Rooted in Varanasi.
-            </p>
-
-            {/* Facility & machine spec strip */}
-            <div className="hero-fade hero-fade-4 mt-5 sm:mt-6 max-w-2xl">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] sm:text-xs font-sans-brand uppercase tracking-[0.22em] sm:tracking-[0.28em] text-white/80">
-                <span className="inline-flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-magenta shadow-[0_0_10px_2px_rgba(212,20,142,0.7)]" />
-                  Maheshpur Industrial Estate
-                </span>
-                <span className="hidden sm:inline text-white/30">/</span>
-                <span className="text-metallic">5&nbsp;kW Fiber Laser</span>
-                <span className="hidden sm:inline text-white/30">/</span>
-                <span className="text-metallic">3000&nbsp;×&nbsp;1500 Bed</span>
-                <span className="hidden sm:inline text-white/30">/</span>
-                <span className="text-metallic">CNC Press Brake</span>
-              </div>
-            </div>
-
-            <div className="hero-fade hero-fade-5 mt-8 sm:mt-10 flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4">
-              <MagneticButton as="a" href="#contact" className="group inline-flex items-center justify-center gap-3 px-6 sm:px-7 py-3.5 sm:py-4 bg-magenta-gradient text-white font-sans-brand uppercase tracking-[0.2em] text-xs sm:text-sm rounded-md shadow-magenta hover:shadow-glow transition-all">
-                Get a Quote
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </MagneticButton>
-              <MagneticButton as="a" href="#projects" className="inline-flex items-center justify-center gap-3 px-6 sm:px-7 py-3.5 sm:py-4 border border-white/30 text-white font-sans-brand uppercase tracking-[0.2em] text-xs sm:text-sm rounded-md hover:bg-white/5 hover:border-magenta transition-all">
-                View Our Work
-              </MagneticButton>
-              <MagneticButton as="a" href="https://wa.me/919125142400" target="_blank" rel="noreferrer" className="hidden sm:inline-flex items-center justify-center gap-3 px-6 sm:px-7 py-3.5 sm:py-4 text-white font-sans-brand uppercase tracking-[0.2em] text-xs sm:text-sm rounded-md transition-all" style={{"background":"linear-gradient(135deg,#25D366,#128C7E)"} as React.CSSProperties}>
-                <MessageCircle className="h-4 w-4" /> WhatsApp Now
-              </MagneticButton>
-            </div>
-          </div>
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <a href="#contact" className="btn btn-primary">
+            Request a quote
+            <ArrowRight className="h-4 w-4" aria-hidden />
+          </a>
+          <a href="/catalogue" className="btn btn-secondary">
+            Browse the catalogue
+          </a>
         </div>
-      </motion.div>
 
-      {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 animate-chevron">
-        <span className="font-sans-brand text-[10px] tracking-[0.4em] text-magenta uppercase">Scroll</span>
-        <ChevronDown className="h-5 w-5 text-magenta" />
+        <dl className="mt-14 grid max-w-3xl grid-cols-2 gap-x-8 gap-y-4 border-t border-[color:var(--border)] pt-6 sm:grid-cols-4">
+          {[
+            ["5 kW", "Fiber laser"],
+            ["3000 × 1500", "Bed, mm"],
+            ["±0.1 mm", "Cut tolerance"],
+            ["225/1", "Maheshpur Estate"],
+          ].map(([value, label]) => (
+            <div key={label}>
+              <dt className="mono text-[13px] text-[color:var(--ink)]">{value}</dt>
+              <dd className="mt-0.5 text-[12px] text-[color:var(--ink-muted)]">{label}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );
 }
 
-/* ─────────── TRUST BAR ─────────── */
-const trustItems = [
-  { icon: Shield, text: "ISO 9001:2015" },
-  { icon: Shield, text: "GST Registered" },
-  { icon: CheckCircle2, text: "UDYAM Registered" },
-  { icon: Sparkles, text: "Made in India" },
-  { icon: Wrench, text: "Custom Engineering" },
+/* ─────────── TRUST STRIP ─────────── */
+const credentials = [
+  ["ISO 9001:2015", "Quality management"],
+  ["09ABTPJ5945P1ZK", "GSTIN"],
+  ["UDYAM-UP-75-0001103", "MSME registration"],
+  ["Since 1976", "Family-run workshop"],
 ];
 
 export function TrustBar() {
   return (
-    <section className="relative bg-near-black border-y border-white/5 overflow-hidden">
-      <div className="mx-auto max-w-[1400px] px-6 py-6 flex items-center gap-10 overflow-x-auto no-scrollbar md:justify-between">
-        {trustItems.map(({ icon: Icon, text }, i) => (
-          <motion.div
-            key={text}
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.08 }}
-            className="flex items-center gap-3 whitespace-nowrap"
-          >
-            <Icon className="h-4 w-4 text-magenta" />
-            <span className="font-sans-brand text-xs uppercase tracking-[0.25em] text-metallic">{text}</span>
-            {i < trustItems.length - 1 && <span className="hidden md:block h-4 w-px bg-white/10 ml-10" />}
-          </motion.div>
+    <section className="border-b hairline bg-[color:var(--deep)]">
+      <div className="shell grid gap-x-8 gap-y-4 py-6 sm:grid-cols-2 lg:grid-cols-4">
+        {credentials.map(([value, label]) => (
+          <div key={label} className="flex items-baseline justify-between gap-4 border-l hairline pl-4">
+            <span className="mono text-[12px] text-[color:var(--ink)]">{value}</span>
+            <span className="text-[12px] text-[color:var(--ink-muted)]">{label}</span>
+          </div>
         ))}
       </div>
     </section>
@@ -219,98 +129,81 @@ export function Services() {
   });
 
   return (
-    <section id="services" className="relative py-20 md:py-28 noise overflow-hidden">
-      <LazyClientCanvas
-        className="absolute inset-0 z-0 pointer-events-none"
-        cameraPosition={[0, 0, 8]}
-        cameraFov={60}
-        performance="low"
-        disableOnMobile
-      >
-        <LazyFloatingIcon position={[-3, 2, -2]} shape="torus" speed={0.6} scale={0.8} />
-        <LazyFloatingIcon position={[3, -1, -3]} shape="icosahedron" speed={0.8} scale={0.6} />
-        <LazyFloatingIcon position={[-2, -2, -4]} shape="box" speed={0.4} scale={0.7} />
-        <LazyFloatingIcon position={[4, 1.5, -5]} shape="sphere" speed={0.9} scale={0.5} />
-        <LazyFloatingIcon position={[0, 3, -6]} shape="octahedron" speed={0.7} scale={0.6} />
-      </LazyClientCanvas>
-      <LogoWatermark size={850} position="top-left" glow={true} className="z-[1]" />
-      <div className="mx-auto max-w-[1400px] px-5 sm:px-6">
-        <SectionLabel number="01" label="Services" />
-        <motion.h2
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          className="font-display text-4xl sm:text-5xl md:text-7xl text-white max-w-4xl leading-[0.95]"
-        >
-          We shape <span className="text-magenta">steel</span> into possibilities.
-        </motion.h2>
-
-        {/* CNC core-domain banner — the tight-tolerance tagline as a first-class statement */}
-        <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          className="mt-8 relative overflow-hidden rounded-2xl border border-magenta/40 bg-gradient-to-r from-magenta/10 via-magenta/5 to-transparent p-5 sm:p-6 max-w-4xl"
-        >
-          <div className="absolute inset-y-0 left-0 w-1 bg-magenta-gradient" aria-hidden />
-          <div className="flex items-center gap-2 text-magenta font-sans-brand text-[10px] uppercase tracking-[0.3em] mb-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-magenta" />
-            The Machine Shop · Where Microns Matter
-          </div>
-          <p className="font-display text-2xl sm:text-3xl md:text-4xl text-white leading-tight">
-            Cut a hair in half.{" "}
-            <span className="text-gradient-magenta">Then split the half.</span>{" "}
-            That's the tolerance we work to.
+    <section id="services" className="section">
+      <div className="shell">
+        <div className="max-w-3xl">
+          <Label>Capabilities</Label>
+          <h2 className="mt-4 text-[clamp(1.9rem,4vw,3.1rem)] font-medium leading-[1.02] tracking-[-0.03em] text-[color:var(--ink)]">
+            From a single cut sheet to a finished facade.
+          </h2>
+          <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-[color:var(--ink-soft)]">
+            Cutting, forming, welding and finishing sit in one workshop, so a job does not
+            leave the estate between processes. Every part is checked against the drawing
+            before it is packed.
           </p>
-          <p className="mt-3 text-metallic font-body text-sm sm:text-base max-w-3xl">
-            Every flange, pin, bush and bracket for pipeline, fabricated and loco assemblies is turned, milled and bored
-            on CNC — measured against the drawing, verified on the CMM, and shipped only after first-article sign-off.
-            No approximations, no "close enough."
+        </div>
+
+        <div className="mt-10 grid gap-6 border-y hairline py-8 md:grid-cols-[1fr_1fr]">
+          <p className="text-[15px] leading-relaxed text-[color:var(--ink-soft)]">
+            <span className="text-[color:var(--ink)]">The tolerance that matters is the one on your drawing.</span>{" "}
+            We hold ±0.1 mm across a 3000 × 1500 bed and measure the first article before
+            the run continues — for pipeline flanges, loco components and architectural
+            panels alike.
           </p>
-        </motion.div>
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 self-start sm:grid-cols-3">
+            {[
+              ["MS", "to 25 mm"],
+              ["SS", "to 16 mm"],
+              ["Aluminium", "to 12 mm"],
+              ["Brass / copper", "to 8 mm"],
+              ["GI", "to 6 mm"],
+              ["Formats", "DXF · DWG · STEP"],
+            ].map(([k, v]) => (
+              <div key={k}>
+                <dt className="text-[12px] text-[color:var(--ink-muted)]">{k}</dt>
+                <dd className="mono mt-0.5 text-[13px] text-[color:var(--ink)]">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
 
-        <RevealText as="p" className="mt-6 max-w-2xl text-metallic font-body text-sm sm:text-base">
-          Integrated capabilities under one roof — from a single laser-cut sheet to full architectural installations,
-          backed by our CNC Fabrication line for Pipeline, Fabricated and Loco products.
-        </RevealText>
-
-        <div className="mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {services.map((s, i) => {
+        <div className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {services.map((s) => {
             const Icon = getServiceIcon(s.icon);
             return (
-              <motion.div
+              <Link
                 key={s.id}
-                custom={i}
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true, margin: "-50px" }}
-                variants={fadeUp}
+                to="/services/$id"
+                params={{ id: s.id }}
+                className="group grid grid-cols-[88px_1fr] gap-4 border-t hairline pt-4"
               >
-                <Link
-                  to="/services/$id"
-                  params={{ id: s.id }}
-                  className="group relative rounded-lg bg-card border border-white/5 hover:border-magenta/50 transition-all cursor-pointer overflow-hidden block h-full"
-                >
-                  <div className="relative aspect-[4/3] overflow-hidden bg-black/40">
-                    <ServiceImage
-                      src={s.image_url}
-                      alt={s.name}
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                <div className="aspect-square overflow-hidden rounded bg-[color:var(--raised)]">
+                  <ServiceImage
+                    src={s.image_url}
+                    alt={s.name}
+                    className="h-full w-full object-cover transition-opacity duration-300 group-hover:opacity-90"
+                  />
+                </div>
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="text-[15px] font-medium leading-snug text-[color:var(--ink)]">
+                      {s.name}
+                    </h3>
+                    <Icon
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--ink-muted)]"
+                      strokeWidth={1.5}
+                      aria-hidden
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-card via-card/40 to-transparent" />
                   </div>
-                  <div className="relative p-6">
-                    <Icon className="h-8 w-8 text-magenta mb-4" strokeWidth={1.5} />
-                    <h3 className="font-display text-xl text-white tracking-wide">{s.name}</h3>
-                    <p className="mt-2 text-sm text-metallic font-body line-clamp-3">{s.description}</p>
-                    <div className="mt-5 flex items-center gap-2 text-magenta font-sans-brand text-xs uppercase tracking-[0.25em] opacity-70 group-hover:opacity-100 transition-opacity">
-                      Explore <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
-                    </div>
-                  </div>
-                </Link>
-              </motion.div>
+                  <p className="mt-1.5 line-clamp-3 text-[13px] leading-relaxed text-[color:var(--ink-soft)]">
+                    {s.description}
+                  </p>
+                  <span className="mono mt-2 inline-flex items-center gap-1 text-[11px] text-[color:var(--ink-muted)] transition-colors group-hover:text-[color:var(--accent-ink)]">
+                    Read the spec
+                    <ArrowRight className="h-3 w-3" aria-hidden />
+                  </span>
+                </div>
+              </Link>
             );
           })}
         </div>
@@ -322,109 +215,93 @@ export function Services() {
 /* ─────────── FEATURED PRODUCTS ─────────── */
 export function Products() {
   const [filter, setFilter] = useState("all");
-  
-  // Get 1-2 representative products per resolved category for featured display
+
   const featuredProducts = useMemo(
     () =>
       catalogueProducts
         .filter((p) => {
           const cid = resolveCategoryId(p);
-          const indexInCat = catalogueProducts.filter((x) => resolveCategoryId(x) === cid).indexOf(p);
+          const indexInCat = catalogueProducts
+            .filter((x) => resolveCategoryId(x) === cid)
+            .indexOf(p);
           return indexInCat < 2;
         })
         .slice(0, 12),
-    []
+    [],
   );
 
-  const visible = filter === "all"
-    ? featuredProducts
-    : featuredProducts.filter((p) => resolveCategoryId(p) === filter);
+  const visible =
+    filter === "all"
+      ? featuredProducts
+      : featuredProducts.filter((p) => resolveCategoryId(p) === filter);
 
   return (
-    <section id="products" className="relative py-20 md:py-28 bg-near-black overflow-hidden">
-      <LogoWatermark size={850} position="top-right" glow={true} className="z-[1]" />
-      <LazyClientCanvas
-        className="absolute inset-0 z-0 pointer-events-none opacity-30"
-        cameraPosition={[0, 0, 5]}
-        cameraFov={50}
-        performance="low"
-        disableOnMobile
-      >
-        <LazyProductModel type="jaali" position={[-0.5, 1, -3]} />
-        <LazyProductModel type="gate" position={[2, -0.5, -4]} />
-        <LazyProductModel type="industrial" position={[-2, -0.8, -5]} />
-      </LazyClientCanvas>
-      <div className="mx-auto max-w-[1400px] px-5 sm:px-6">
-        <SectionLabel number="02" label="Featured Products" />
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <h2 className="font-display text-4xl sm:text-5xl md:text-7xl text-white max-w-3xl leading-[0.95]">
-            Premium products. <br /><span className="text-gradient-magenta">Precision crafted.</span>
-          </h2>
-          <div className="-mx-5 sm:mx-0 overflow-x-auto no-scrollbar">
-            <div className="flex gap-2 px-5 sm:px-0 min-w-max md:flex-wrap md:min-w-0">
+    <section id="products" className="section border-t hairline bg-[color:var(--deep)]">
+      <div className="shell">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <Label>Catalogue</Label>
+            <h2 className="mt-4 text-[clamp(1.9rem,4vw,3.1rem)] font-medium leading-[1.02] tracking-[-0.03em] text-[color:var(--ink)]">
+              Made in the workshop. Priced in the catalogue.
+            </h2>
+          </div>
+          <a href="/catalogue" className="btn btn-secondary shrink-0">
+            All 65+ designs
+            <ArrowRight className="h-4 w-4" aria-hidden />
+          </a>
+        </div>
+
+        <div className="-mx-6 mt-8 overflow-x-auto px-6 no-scrollbar">
+          <div className="flex min-w-max gap-2">
+            <button
+              type="button"
+              onClick={() => setFilter("all")}
+              aria-pressed={filter === "all"}
+              className="chip"
+            >
+              All
+            </button>
+            {catalogueCategories.map((c) => (
               <button
-                onClick={() => setFilter("all")}
-                className={`shrink-0 px-4 py-2 text-xs font-sans-brand uppercase tracking-[0.2em] rounded-full border transition-all ${
-                  filter === "all"
-                    ? "bg-magenta-gradient text-white border-transparent shadow-magenta"
-                    : "border-white/15 text-metallic hover:border-magenta hover:text-white"
-                }`}
+                key={c.id}
+                type="button"
+                onClick={() => setFilter(c.id)}
+                aria-pressed={filter === c.id}
+                className="chip"
               >
-                All
+                {c.shortName}
               </button>
-              {catalogueCategories.map((c) => (
-                <button
-                  key={c.id}
-                  onClick={() => setFilter(c.id)}
-                  className={`shrink-0 px-4 py-2 text-xs font-sans-brand uppercase tracking-[0.2em] rounded-full border transition-all ${
-                    filter === c.id
-                      ? "bg-magenta-gradient text-white border-transparent shadow-magenta"
-                      : "border-white/15 text-metallic hover:border-magenta hover:text-white"
-                  }`}
-                >
-                  {c.shortName}
-                </button>
-              ))}
-            </div>
+            ))}
           </div>
         </div>
 
-        <div className="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {visible.map((p, i) => {
-            const cat = catalogueCategories.find((c) => c.id === p.categoryId);
+        <div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {visible.map((p) => {
+            const cat = catalogueCategories.find((c) => c.id === resolveCategoryId(p));
             return (
-              <motion.a
-                key={p.id}
-                href="/catalogue"
-                custom={i}
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true, margin: "-50px" }}
-                variants={fadeUp}
-                className="group relative aspect-[4/5] overflow-hidden rounded-lg bg-card block"
-              >
-                <img
-                  src={p.image}
-                  alt={p.name}
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
-                {cat && (
-                  <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-magenta/90 text-white text-[10px] font-sans-brand uppercase tracking-[0.25em]">
-                    {cat.shortName}
-                  </span>
-                )}
-                <div className="absolute bottom-0 left-0 right-0 p-5">
-                  <h3 className="font-display text-2xl text-white tracking-wide leading-tight">{p.name}</h3>
-                  {p.material && (
-                    <p className="text-[11px] text-metallic font-body mt-1">{p.material}</p>
-                  )}
-                  <div className="mt-2 flex items-center gap-2 text-magenta font-sans-brand text-xs uppercase tracking-[0.25em] opacity-80 group-hover:opacity-100">
-                    Explore Catalogue <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
-                  </div>
+              <a key={p.id} href="/catalogue" className="group block">
+                <div className="aspect-[4/5] overflow-hidden rounded bg-[color:var(--raised)]">
+                  <img
+                    src={p.image}
+                    alt={p.name}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-opacity duration-300 group-hover:opacity-90"
+                  />
                 </div>
-              </motion.a>
+                <div className="mt-3 flex items-baseline justify-between gap-3">
+                  <h3 className="text-[14px] font-medium leading-snug text-[color:var(--ink)]">
+                    {p.name}
+                  </h3>
+                  {cat ? (
+                    <span className="mono shrink-0 text-[10px] text-[color:var(--ink-muted)]">
+                      {cat.shortName}
+                    </span>
+                  ) : null}
+                </div>
+                {p.material ? (
+                  <p className="mt-0.5 text-[12px] text-[color:var(--ink-muted)]">{p.material}</p>
+                ) : null}
+              </a>
             );
           })}
         </div>
@@ -433,58 +310,38 @@ export function Products() {
   );
 }
 
-/* ─────────── PROCESS TIMELINE ─────────── */
+/* ─────────── PROCESS ─────────── */
 const steps = [
-  { n: "01", title: "Design", text: "Brief → CAD/DXF → approval" },
-  { n: "02", title: "Engineering", text: "Material selection & production plan" },
-  { n: "03", title: "Laser Cutting", text: "CNC precision · edge QA" },
-  { n: "04", title: "Fabrication", text: "Welding · shaping · assembly" },
-  { n: "05", title: "Finishing", text: "Powder coat / galvanize / polish" },
-  { n: "06", title: "Delivery", text: "Pack · dispatch · install support" },
+  { n: "01", title: "Drawing", text: "Brief, sample or DXF received and checked for buildability." },
+  { n: "02", title: "Engineering", text: "Material selected, nesting planned, cut file approved." },
+  { n: "03", title: "Laser cutting", text: "Cut on the fiber laser, edges inspected at the machine." },
+  { n: "04", title: "Fabrication", text: "Press-brake forming, welding and assembly against the drawing." },
+  { n: "05", title: "Finishing", text: "Powder coat, hot-dip galvanize or polish, then a final check." },
+  { n: "06", title: "Dispatch", text: "Packed, labelled by part, delivered or installed on site." },
 ];
 
 export function Process() {
   return (
-    <section id="process" className="relative py-28 overflow-hidden">
-      <LogoWatermark size={850} position="center" glow={true} className="z-[1]" />
-      <div className="absolute inset-0 grid-overlay opacity-20 z-0" />
-      <LazyClientCanvas
-        className="absolute inset-0 z-[1] pointer-events-none opacity-40"
-        cameraPosition={[0, 0, 8]}
-        cameraFov={50}
-        performance="low"
-        disableOnMobile
-      >
-        <LazyProcessPipeline />
-      </LazyClientCanvas>
-      <div className="relative mx-auto max-w-[1400px] px-6 z-[2]">
-        <SectionLabel number="03" label="Process" />
-        <h2 className="font-display text-4xl sm:text-5xl md:text-7xl text-white max-w-3xl leading-[0.95]">
-          From <span className="text-magenta">concept</span> to creation.
-        </h2>
-
-        <div className="mt-16 relative">
-          <div className="hidden md:block absolute top-9 left-[8%] right-[8%] h-px border-t border-dashed border-magenta/40" />
-          <div className="grid grid-cols-2 md:grid-cols-6 gap-8">
-            {steps.map((s, i) => (
-              <motion.div
-                key={s.n}
-                custom={i}
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true }}
-                variants={fadeUp}
-                className="relative text-center"
-              >
-                <div className="relative mx-auto h-[72px] w-[72px] rounded-full bg-near-black border border-magenta/40 flex items-center justify-center mb-4 shadow-[0_0_0_6px_rgba(212,20,142,0.05)]">
-                  <span className="font-display text-2xl text-magenta">{s.n}</span>
-                </div>
-                <h3 className="font-display text-xl text-white tracking-wide">{s.title}</h3>
-                <p className="mt-2 text-xs text-metallic font-body leading-relaxed">{s.text}</p>
-              </motion.div>
-            ))}
-          </div>
+    <section id="process" className="section">
+      <div className="shell">
+        <div className="max-w-2xl">
+          <Label>Process</Label>
+          <h2 className="mt-4 text-[clamp(1.9rem,4vw,3.1rem)] font-medium leading-[1.02] tracking-[-0.03em] text-[color:var(--ink)]">
+            Six steps, one work order.
+          </h2>
         </div>
+
+        <ol className="mt-12 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+          {steps.map((s) => (
+            <li key={s.n} className="border-t hairline pt-4">
+              <span className="mono text-[11px] text-[color:var(--accent-ink)]">{s.n}</span>
+              <h3 className="mt-1.5 text-[15px] font-medium text-[color:var(--ink)]">{s.title}</h3>
+              <p className="mt-1 text-[13px] leading-relaxed text-[color:var(--ink-soft)]">
+                {s.text}
+              </p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
@@ -493,53 +350,81 @@ export function Process() {
 /* ─────────── FEATURED PROJECT ─────────── */
 export function FeaturedProject() {
   return (
-    <section id="projects" className="relative py-28 bg-near-black overflow-hidden">
-      <LogoWatermark opacity={0.07} size={700} position="top-left" glow={true} className="z-[1]" />
-      <div className="mx-auto max-w-[1400px] px-5 sm:px-6 relative z-[2]">
-        <SectionLabel number="04" label="Projects" />
-        <h2 className="font-display text-4xl sm:text-5xl md:text-7xl text-white max-w-4xl leading-[0.95]">
-          Projects that <span className="text-magenta">define</span> spaces.
-        </h2>
+    <section id="projects" className="section border-y hairline bg-[color:var(--deep)]">
+      <div className="shell">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <Label>Selected work</Label>
+            <h2 className="mt-4 text-[clamp(1.9rem,4vw,3.1rem)] font-medium leading-[1.02] tracking-[-0.03em] text-[color:var(--ink)]">
+              Steel that had to fit the first time.
+            </h2>
+          </div>
+          <a href="/projects" className="btn btn-secondary shrink-0">
+            All projects
+            <ArrowRight className="h-4 w-4" aria-hidden />
+          </a>
+        </div>
 
-        <div className="mt-14 grid lg:grid-cols-3 gap-5">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.9 }}
-            className="lg:col-span-2 relative aspect-[16/10] overflow-hidden rounded-lg group"
-          >
-            <img src={projectHero} alt="Commercial facade project" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.5s] group-hover:scale-105" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 p-8">
-              <span className="font-sans-brand text-xs uppercase tracking-[0.3em] text-magenta">Commercial · Varanasi</span>
-              <h3 className="mt-2 font-display text-4xl md:text-5xl text-white">RM Plaza · Facade & Glazing System</h3>
-              <p className="mt-3 text-metallic max-w-xl font-body">
-                A 1200 sq.m. blackened-steel facade with custom laser-cut signage panels — delivered in 11 weeks.
-              </p>
+        <div className="mt-10 grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:items-stretch">
+          <a href="/projects/rm-plaza-facade" className="group block">
+            <div className="aspect-[16/10] overflow-hidden rounded bg-[color:var(--raised)]">
+              <img
+                src={projectHero}
+                alt="Blackened-steel facade and glazing at RM Plaza, Varanasi"
+                loading="lazy"
+                className="h-full w-full object-cover transition-opacity duration-300 group-hover:opacity-90"
+              />
             </div>
-          </motion.div>
+            <div className="mt-4 flex items-start justify-between gap-6">
+              <div>
+                <h3 className="text-[17px] font-medium text-[color:var(--ink)]">
+                  RM Plaza — blackened-steel facade
+                </h3>
+                <p className="mt-1 text-[13px] text-[color:var(--ink-soft)]">
+                  1,200 sq.m. of facade with laser-cut signage panels, delivered in 11 weeks.
+                </p>
+              </div>
+              <WorkTag code="VP-FL-01" items={["2025", "Varanasi"]} className="mt-1 shrink-0" />
+            </div>
+          </a>
 
-          <div className="grid grid-rows-2 gap-5">
+          <div className="grid gap-6">
             {[
-              { img: productGate, cat: "Residential", name: "Heritage Villa Gate" },
-              { img: productRailing, cat: "Architectural", name: "Atrium Spiral Railing" },
-            ].map((p, i) => (
-              <motion.div
-                key={p.name}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.9, delay: 0.15 + i * 0.1 }}
-                className="relative overflow-hidden rounded-lg group"
-              >
-                <img src={p.img} alt={p.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-110" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-5">
-                  <span className="font-sans-brand text-[10px] uppercase tracking-[0.3em] text-magenta">{p.cat}</span>
-                  <h3 className="mt-1 font-display text-2xl text-white">{p.name}</h3>
+              {
+                img: productGate,
+                cat: "Residential",
+                name: "Heritage villa gate",
+                code: "VP-GT-14",
+                note: "Laser-cut peacock panel, MS, powder coated.",
+              },
+              {
+                img: productRailing,
+                cat: "Architectural",
+                name: "Atrium spiral railing",
+                code: "VP-RL-07",
+                note: "Formed stringer, 1,100 mm handrail, site-welded.",
+              },
+            ].map((p) => (
+              <a key={p.name} href="/projects" className="group grid grid-cols-[120px_1fr] gap-4">
+                <div className="aspect-square overflow-hidden rounded bg-[color:var(--raised)]">
+                  <img
+                    src={p.img}
+                    alt={p.name}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-opacity duration-300 group-hover:opacity-90"
+                  />
                 </div>
-              </motion.div>
+                <div className="self-center">
+                  <p className="mono text-[10px] text-[color:var(--ink-muted)]">{p.cat}</p>
+                  <h3 className="mt-1 text-[14px] font-medium leading-snug text-[color:var(--ink)]">
+                    {p.name}
+                  </h3>
+                  <p className="mt-1 text-[12px] leading-relaxed text-[color:var(--ink-soft)]">
+                    {p.note}
+                  </p>
+                  <WorkTag code={p.code} className="mt-2" />
+                </div>
+              </a>
             ))}
           </div>
         </div>
@@ -548,118 +433,93 @@ export function FeaturedProject() {
   );
 }
 
-/* ─────────── WORKSHOP / ABOUT ─────────── */
+/* ─────────── WORKSHOP ─────────── */
+const workshopStats = [
+  ["50", "years in the trade"],
+  ["1,000+", "projects delivered"],
+  ["20+", "product categories"],
+  ["24 h", "typical quote turnaround"],
+  ["Pan-UP", "delivery coverage"],
+  ["100%", "made to order"],
+];
+
 export function Workshop() {
   return (
-    <section id="about" className="relative py-28 overflow-hidden">
-      <LogoWatermark size={850} position="bottom-right" glow={true} className="z-[1]" />
-      <LazyClientCanvas
-        className="absolute inset-0 z-0 pointer-events-none opacity-20"
-        cameraPosition={[0, 1, 4]}
-        cameraFov={50}
-        performance="low"
-        interactive={false}
-        disableOnMobile
-      >
-        <LazyWorkshopScene />
-      </LazyClientCanvas>
-
-      <div className="relative z-[1] mx-auto max-w-[1400px] px-6 grid lg:grid-cols-2 gap-14 items-center">
-        <motion.div
-          initial={{ opacity: 0, scale: 1.05 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1 }}
-          className="relative aspect-[5/4] rounded-lg overflow-hidden shadow-deep"
-        >
-          <img src={workshopBanner} alt="Veepee workshop floor" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-tr from-magenta/30 via-transparent to-transparent mix-blend-overlay" />
-          <div className="absolute bottom-6 left-6 right-6 glass rounded-md p-4">
-            <div className="font-sans-brand text-[10px] tracking-[0.3em] text-magenta uppercase">Live · Workshop</div>
-            <div className="font-display text-xl text-white tracking-wide">Maheshpur Industrial Estate</div>
-            <div className="text-xs text-metallic font-body">5kW Fiber Laser · 3000×1500 bed · CNC Press Brake</div>
+    <section id="about" className="section">
+      <div className="shell grid gap-12 lg:grid-cols-2 lg:items-center">
+        <div className="overflow-hidden rounded bg-[color:var(--raised)]">
+          <img
+            src={workshopBanner}
+            alt="The VEEPEE workshop floor in Maheshpur Industrial Estate"
+            loading="lazy"
+            className="aspect-[5/4] w-full object-cover"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t hairline px-4 py-3">
+            <span className="mono text-[11px] text-[color:var(--ink-muted)]">
+              225/1 Maheshpur Industrial Estate
+            </span>
+            <span className="mono text-[11px] text-[color:var(--ink-muted)]">Varanasi 221106</span>
           </div>
-        </motion.div>
+        </div>
 
         <div>
-          <SectionLabel number="05" label="Inside Veepee" />
-          <h2 className="font-display text-4xl sm:text-5xl md:text-6xl text-white leading-[0.95]">
-            Built on precision. <br /><span className="text-magenta">Rooted in Varanasi.</span>
+          <Label>The workshop</Label>
+          <h2 className="mt-4 text-[clamp(1.9rem,4vw,3.1rem)] font-medium leading-[1.02] tracking-[-0.03em] text-[color:var(--ink)]">
+            A fifty-year-old workshop with a fiber laser.
           </h2>
-          <p className="mt-6 text-metallic font-body leading-relaxed">
-            For nearly five decades the Veepee workshop has shaped steel for Eastern India's most
-            ambitious buildings and infrastructure. Today, a fiber-laser, CNC press-brake, and
-            galvanizing line work alongside master craftsmen who learned the trade on the river-side
-            of the Ganga.
-          </p>
-
-          <div className="mt-8 grid grid-cols-3 gap-6">
-            {[
-              { v: "50+", l: "Years" },
-              { v: "1000+", l: "Projects" },
-              { v: "20+", l: "Categories" },
-              { v: "100%", l: "Custom" },
-              { v: "Pan-UP", l: "Coverage" },
-              { v: "24h", l: "Quote" },
-            ].map((s, i) => (
-              <CountStat key={i} value={s.v} label={s.l} index={i} />
-            ))}
+          <div className="mt-5 space-y-4 text-[15px] leading-relaxed text-[color:var(--ink-soft)]">
+            <p>
+              For nearly five decades the workshop has shaped steel for buildings and
+              infrastructure across Eastern India. A fiber laser, a CNC press brake and a
+              galvanizing line now work alongside craftsmen who learned the trade on the
+              river side of the Ganga.
+            </p>
+            <p>
+              The estate is on the Varanasi–Jaunpur road, which keeps dispatch short for
+              buyers in UP, Bihar and Jharkhand.
+            </p>
           </div>
+
+          <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
+            {workshopStats.map(([value, label]) => (
+              <div key={label} className="border-t hairline pt-3">
+                <dt className="mono text-[15px] text-[color:var(--ink)]">{value}</dt>
+                <dd className="mt-0.5 text-[12px] leading-snug text-[color:var(--ink-muted)]">
+                  {label}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
     </section>
   );
 }
 
-function CountStat({ value, label, index }: { value: string; label: string; index: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-50px" });
-  const [shown, setShown] = useState("0");
-  useEffect(() => {
-    if (!inView) return;
-    const match = value.match(/^(\d+)(.*)$/);
-    if (!match) { setShown(value); return; }
-    const target = parseInt(match[1], 10);
-    const suffix = match[2];
-    const dur = 1400;
-    const start = performance.now();
-    let raf = 0;
-    const tick = (t: number) => {
-      const p = Math.min(1, (t - start) / dur);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setShown(Math.round(target * eased) + suffix);
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [inView, value]);
-
-  return (
-    <div ref={ref} className="border-l border-magenta/40 pl-3" style={{ transitionDelay: `${index * 60}ms` }}>
-      <div className="font-display text-3xl md:text-4xl text-white tracking-wide">{shown}</div>
-      <div className="font-sans-brand text-[10px] tracking-[0.3em] text-metallic uppercase mt-1">{label}</div>
-    </div>
-  );
-}
-
-/* ─────────── INDUSTRIES TICKER ─────────── */
+/* ─────────── INDUSTRIES ─────────── */
 const industries = [
-  "Construction", "Infrastructure", "Industrial", "Architectural",
-  "Residential", "Commercial", "Agriculture", "Government",
+  "Construction",
+  "Infrastructure",
+  "Industrial plant",
+  "Architecture",
+  "Residential",
+  "Commercial",
+  "Agriculture",
+  "Government",
 ];
 
 export function IndustriesTicker() {
   return (
-    <section className="relative py-16 bg-near-black border-y border-white/5 overflow-hidden">
-      <div className="flex animate-ticker whitespace-nowrap">
-        {[...industries, ...industries, ...industries].map((ind, i) => (
-          <div key={i} className="flex items-center gap-10 mx-8">
-            <span className="font-display text-4xl sm:text-5xl md:text-7xl text-white/10 hover:text-magenta transition-colors tracking-wide">
+    <section className="border-y hairline bg-[color:var(--deep)]">
+      <div className="shell flex flex-wrap items-center gap-x-6 gap-y-2 py-5">
+        <span className="mono text-[11px] text-[color:var(--ink-muted)]">Supplying</span>
+        <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {industries.map((ind) => (
+            <li key={ind} className="text-[13px] text-[color:var(--ink-soft)]">
               {ind}
-            </span>
-            <span className="h-3 w-3 rotate-45 bg-magenta/60" />
-          </div>
-        ))}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
@@ -668,175 +528,162 @@ export function IndustriesTicker() {
 /* ─────────── TESTIMONIALS ─────────── */
 const testimonials = [
   {
-    quote: "Veepee delivered our entire facade — laser-cut, galvanized, installed — three weeks ahead of schedule. The finish is what convinced our client.",
+    quote:
+      "Veepee delivered our entire facade — laser-cut, galvanized, installed — three weeks ahead of schedule. The finish is what convinced our client.",
     name: "Ar. Anika Rao",
-    role: "Principal Architect · Studio Rao",
+    role: "Principal Architect, Studio Rao",
   },
   {
-    quote: "We've sourced industrial railings from Veepee for 12 projects. Tolerance, finish, on-time delivery — every single time.",
+    quote:
+      "We've sourced industrial railings from Veepee for 12 projects. Tolerance, finish, on-time delivery — every single time.",
     name: "Vikram Singh",
-    role: "Procurement Head · NCR Infra",
+    role: "Procurement Head, NCR Infra",
   },
   {
-    quote: "The jaali panels for our temple complex look like they were carved by hand. Magnificent precision.",
+    quote:
+      "The jaali panels for our temple complex look like they were carved by hand. Magnificent precision.",
     name: "R. Mishra",
-    role: "Trust Chairman · Kashi Heritage",
+    role: "Trust Chairman, Kashi Heritage",
   },
 ];
 
 export function Testimonials() {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setI((x) => (x + 1) % testimonials.length), 5500);
-    return () => clearInterval(id);
-  }, []);
-  const t = testimonials[i];
-
   return (
-    <section className="relative py-20 md:py-28 overflow-hidden">
-      <LogoWatermark size={850} position="center" glow={true} className="z-[0]" />
-      <div className="mx-auto max-w-[1100px] px-5 sm:px-6 text-center relative z-[1]">
-        <SectionLabel number="07" label="Testimonials" center />
-        <div className="flex justify-center gap-1 mb-6">
-          {[...Array(5)].map((_, k) => (
-            <Star key={k} className="h-5 w-5 fill-magenta text-magenta" />
+    <section className="section">
+      <div className="shell">
+        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <div>
+            <Label>Clients</Label>
+            <h2 className="mt-4 text-[clamp(1.9rem,4vw,3.1rem)] font-medium leading-[1.02] tracking-[-0.03em] text-[color:var(--ink)]">
+              What buyers say after handover.
+            </h2>
+          </div>
+          <p className="mono text-[11px] text-[color:var(--ink-muted)]">
+            Rated 4.7 on Google · 93 reviews
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-x-8 gap-y-10 md:grid-cols-3">
+          {testimonials.map((t) => (
+            <figure key={t.name} className="border-t hairline pt-5">
+              <blockquote className="text-[15px] leading-relaxed text-[color:var(--ink-soft)]">
+                “{t.quote}”
+              </blockquote>
+              <figcaption className="mt-5">
+                <div className="text-[13px] font-medium text-[color:var(--ink)]">{t.name}</div>
+                <div className="mt-0.5 text-[12px] text-[color:var(--ink-muted)]">{t.role}</div>
+              </figcaption>
+            </figure>
           ))}
-        </div>
-        <motion.blockquote
-          key={i}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="font-display text-3xl md:text-5xl text-white leading-tight tracking-wide"
-        >
-          “{t.quote}”
-        </motion.blockquote>
-        <div className="mt-8">
-          <div className="font-sans-brand uppercase tracking-[0.25em] text-magenta text-sm">{t.name}</div>
-          <div className="font-body text-sm text-metallic mt-1">{t.role}</div>
-        </div>
-        <div className="mt-10 flex justify-center gap-2">
-          {testimonials.map((_, k) => (
-            <button
-              key={k}
-              onClick={() => setI(k)}
-              className={`h-1.5 rounded-full transition-all ${k === i ? "w-10 bg-magenta" : "w-2 bg-white/20"}`}
-              aria-label={`Testimonial ${k + 1}`}
-            />
-          ))}
-        </div>
-        <div className="mt-10 inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 font-sans-brand text-xs uppercase tracking-[0.25em] text-metallic">
-          <Star className="h-3.5 w-3.5 fill-magenta text-magenta" /> 4.8 on Google · 120+ reviews
         </div>
       </div>
     </section>
   );
 }
 
-/* ─────────── CONTACT CTA ─────────── */
+/* ─────────── CONTACT ─────────── */
 export function ContactCTA() {
   return (
-    <section id="contact" className="relative py-32 overflow-hidden">
-      <div className="absolute inset-0">
-        <img src={workshopBanner} alt="" className="h-full w-full object-cover opacity-25" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black via-black/80 to-black" />
-      </div>
-      <LazyClientCanvas
-        className="absolute inset-0 z-[1] pointer-events-none opacity-30"
-        cameraPosition={[0, 0, 3]}
-        cameraFov={45}
-        performance="low"
-        disableOnMobile
-      >
-        <LazyContactGear />
-      </LazyClientCanvas>
-      <LogoWatermark size={850} position="center" glow={true} className="z-[1]" />
-      <div className="relative z-[2] mx-auto max-w-[1200px] px-5 sm:px-6">
-        <div className="text-center">
-          <SectionLabel number="08" label="Get In Touch" center />
-          <h2 className="font-display text-4xl sm:text-5xl md:text-7xl text-white leading-[0.95]">
-            Get your quote <br /><span className="text-gradient-magenta">within 24 hours.</span>
+    <section id="contact" className="section border-t hairline bg-[color:var(--deep)]">
+      <div className="shell">
+        <div className="max-w-2xl">
+          <Label>Enquiries</Label>
+          <h2 className="mt-4 text-[clamp(1.9rem,4vw,3.1rem)] font-medium leading-[1.02] tracking-[-0.03em] text-[color:var(--ink)]">
+            Send the drawing. We will price it.
           </h2>
-          <RevealText as="p" className="mt-6 max-w-xl mx-auto text-metallic font-body">
-            Share your drawing, sample, or sketch — our team will respond on WhatsApp with materials,
-            timeline, and price.
-          </RevealText>
+          <p className="mt-5 text-[15px] leading-relaxed text-[color:var(--ink-soft)]">
+            Share a DXF, a sketch or a photograph with a few dimensions. We reply on
+            WhatsApp within one working day with material, finish and price.
+          </p>
         </div>
 
-        <div className="mt-14 grid lg:grid-cols-5 gap-8 items-start">
-          <div className="lg:col-span-3">
+        <div className="mt-10 grid gap-10 lg:grid-cols-[1.35fr_1fr]">
+          <div className="rounded border hairline bg-[color:var(--card)] p-5 sm:p-6">
             <ContactForm />
           </div>
-          <div className="lg:col-span-2 grid gap-4">
-            <a
-              href="https://wa.me/919125142400"
-              target="_blank" rel="noreferrer"
-              className="flex items-center gap-3 px-5 py-4 text-white font-sans-brand uppercase tracking-[0.2em] text-sm rounded-md"
-              style={{ background: "linear-gradient(135deg,#25D366,#128C7E)" }}
-            >
-              <MessageCircle className="h-4 w-4" /> WhatsApp Us
-            </a>
-            <a href="tel:+919125142400" className="flex items-center gap-3 px-5 py-4 bg-magenta-gradient text-white font-sans-brand uppercase tracking-[0.2em] text-sm rounded-md shadow-magenta">
-              <Phone className="h-4 w-4" /> Call Now
-            </a>
-            <a href="mailto:veepeeengr@gmail.com" className="flex items-center gap-3 px-5 py-4 border border-white/30 text-white font-sans-brand uppercase tracking-[0.2em] text-sm rounded-md hover:bg-white/5 hover:border-magenta">
-              <Mail className="h-4 w-4" /> Email
-            </a>
-            <BrochureDownloadButton
-              className="flex items-center gap-3 px-5 py-4 border border-magenta/50 text-white font-sans-brand uppercase tracking-[0.2em] text-sm rounded-md hover:bg-magenta/10 transition-colors disabled:opacity-70 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0A]"
-              label="Download Brochure (PDF)"
-            />
 
-            {[
-              { icon: MapPin, label: "Workshop", value: "225/1 Maheshpur Industrial Estate, Varanasi 221106, Uttar Pradesh, India" },
-              { icon: Shield, label: "GSTIN", value: "09ABTPJ5945P1ZK" },
-              { icon: CheckCircle2, label: "UDYAM", value: "UDYAM-UP-75-0001103" },
-            ].map((c) => (
-              <div key={c.label} className="glass rounded-md p-5">
-                <c.icon className="h-4 w-4 text-magenta" />
-                <div className="mt-3 font-sans-brand text-[10px] tracking-[0.3em] uppercase text-metallic">{c.label}</div>
-                <div className="mt-1 text-white text-sm font-body">{c.value}</div>
+          <div>
+            <div className="grid gap-2">
+              <a
+                href="https://wa.me/919125142400"
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-secondary justify-start"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden />
+                WhatsApp +91 91251 42400
+              </a>
+              <a href="tel:+919125142400" className="btn btn-secondary justify-start">
+                <Phone className="h-4 w-4" aria-hidden />
+                Call the workshop
+              </a>
+              <a href="mailto:veepeeengr@gmail.com" className="btn btn-secondary justify-start">
+                <Mail className="h-4 w-4" aria-hidden />
+                veepeeengr@gmail.com
+              </a>
+              <BrochureDownloadButton
+                className="btn btn-secondary justify-start disabled:opacity-60"
+                label="Download brochure (PDF)"
+              />
+            </div>
+
+            <dl className="mt-8 space-y-4 border-t hairline pt-5 text-[13px]">
+              <div>
+                <dt className="mono text-[10px] text-[color:var(--ink-muted)]">Workshop</dt>
+                <dd className="mt-1 leading-relaxed text-[color:var(--ink-soft)]">
+                  225/1 Maheshpur Industrial Estate,
+                  <br />
+                  Varanasi 221106, Uttar Pradesh
+                </dd>
               </div>
-            ))}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <dt className="mono text-[10px] text-[color:var(--ink-muted)]">GSTIN</dt>
+                  <dd className="mono mt-1 text-[12px] text-[color:var(--ink-soft)]">
+                    09ABTPJ5945P1ZK
+                  </dd>
+                </div>
+                <div>
+                  <dt className="mono text-[10px] text-[color:var(--ink-muted)]">UDYAM</dt>
+                  <dd className="mono mt-1 text-[12px] text-[color:var(--ink-soft)]">
+                    UDYAM-UP-75-0001103
+                  </dd>
+                </div>
+              </div>
+              <div>
+                <dt className="mono text-[10px] text-[color:var(--ink-muted)]">Hours</dt>
+                <dd className="mt-1 text-[color:var(--ink-soft)]">
+                  Monday to Saturday, 09:00–19:00 IST
+                </dd>
+              </div>
+            </dl>
+
+            <a
+              href="https://www.google.com/maps/dir/?api=1&destination=225%2F1%2C+Maheshpur+Industrial+Estate%2C+Varanasi%2C+Uttar+Pradesh+221106%2C+India"
+              target="_blank"
+              rel="noreferrer"
+              className="mono mt-6 inline-flex items-center gap-1.5 text-[11px] text-[color:var(--accent-ink)] hover:underline"
+            >
+              <MapPin className="h-3.5 w-3.5" aria-hidden />
+              Get directions
+            </a>
           </div>
         </div>
 
-        <div className="mt-10 rounded-lg overflow-hidden border border-white/10 shadow-lg">
+        <div className="mt-10 overflow-hidden rounded border hairline">
           <iframe
-            title="VEEPEE Engineers Location"
+            title="VEEPEE Engineers location"
             src="https://maps.google.com/maps?q=225%2F1%2C+Maheshpur+Industrial+Estate%2C+Varanasi%2C+Uttar+Pradesh+221106%2C+India&output=embed"
             width="100%"
-            height="360"
-            style={{ border: 0, filter: "grayscale(100%) invert(92%) contrast(83%)" }}
+            height="320"
+            style={{ border: 0, filter: "grayscale(100%)" }}
             allowFullScreen
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
           />
         </div>
-
-        <div className="mt-4 text-center">
-          <a
-            href="https://www.google.com/maps/dir/?api=1&destination=225%2F1%2C+Maheshpur+Industrial+Estate%2C+Varanasi%2C+Uttar+Pradesh+221106%2C+India"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 text-sm font-sans-brand uppercase tracking-[0.2em] text-magenta hover:text-white transition-colors"
-          >
-            <MapPin className="h-4 w-4" /> Get Directions
-          </a>
-        </div>
       </div>
     </section>
-  );
-}
-
-/* ─────────── Helpers ─────────── */
-function SectionLabel({ number, label, center }: { number: string; label: string; center?: boolean }) {
-  return (
-    <div className={`flex items-center gap-3 mb-6 ${center ? "justify-center" : ""}`}>
-      <span className="font-display text-magenta text-lg tracking-wider">{number}</span>
-      <span className="h-px w-10 bg-magenta" />
-      <span className="font-sans-brand text-[11px] tracking-[0.4em] uppercase text-metallic">{label}</span>
-    </div>
   );
 }
 
@@ -852,81 +699,56 @@ export function CatalogueCTA() {
   ];
 
   return (
-    <section className="relative py-24 bg-gradient-to-b from-near-black via-[#0D0D0D] to-near-black overflow-hidden">
-      {/* Ambient glow */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(212,20,142,0.06),transparent_60%)]" />
+    <section className="section border-t hairline">
+      <div className="shell">
+        <div className="grid gap-8 md:grid-cols-[1fr_1.1fr] md:items-end">
+          <div>
+            <Label>Catalogue</Label>
+            <h2 className="mt-4 text-[clamp(1.9rem,4vw,3.1rem)] font-medium leading-[1.02] tracking-[-0.03em] text-[color:var(--ink)]">
+              65+ designs, with prices.
+            </h2>
+            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[color:var(--ink-soft)]">
+              Jaali screens, designer gates, pooja panels, shadow art, railings and mirror
+              frames — photographed from the workshop, sized and priced per piece.
+            </p>
+            <a href="/catalogue" className="btn btn-primary mt-6">
+              Open the catalogue
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </a>
+          </div>
 
-      <div className="relative mx-auto max-w-[1400px] px-5 sm:px-6">
-        <motion.div
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, margin: "-80px" }}
-          variants={fadeUp}
-          className="text-center"
-        >
-          <SectionLabel number="✦" label="Product Catalogue" center />
-          <h2 className="font-display text-4xl md:text-6xl text-white leading-[0.95]">
-            Explore <span className="text-gradient-magenta">65+ Designs</span>
-          </h2>
-          <RevealText as="p" className="mt-4 text-metallic font-body text-base max-w-xl mx-auto">
-            From laser-cut jaali screens to designer gates, pooja panels, and shadow art — browse our
-            full product catalogue with pricing.
-          </RevealText>
-        </motion.div>
-
-        {/* Thumbnail preview strip */}
-        <div className="mt-12 flex justify-center gap-3 overflow-hidden">
-          {previewImages.map((img, i) => (
-            <motion.div
-              key={img}
-              custom={i + 1}
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true }}
-              variants={fadeUp}
-              className="relative w-32 h-40 sm:w-40 sm:h-48 rounded-lg overflow-hidden border border-white/10 shrink-0 group"
-            >
-              <img
-                src={img}
-                alt={`Preview ${i + 1}`}
-                loading="lazy"
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-            </motion.div>
-          ))}
+          <div className="grid grid-cols-3 gap-3">
+            {previewImages.map((img, i) => (
+              <div
+                key={img}
+                className="aspect-[4/5] overflow-hidden rounded bg-[color:var(--raised)]"
+                style={{ marginTop: i % 2 === 1 ? 24 : 0 }}
+              >
+                <img
+                  src={img}
+                  alt=""
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                  aria-hidden
+                />
+              </div>
+            ))}
+          </div>
         </div>
-
-        <motion.div
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          variants={fadeUp}
-          custom={3}
-          className="mt-10 text-center"
-        >
-          <a
-            href="/catalogue"
-            className="inline-flex items-center gap-3 px-8 py-4 bg-magenta-gradient text-white font-sans-brand text-sm uppercase tracking-[0.2em] rounded-lg hover:shadow-magenta transition-all group"
-          >
-            Explore Full Catalogue
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </a>
-        </motion.div>
       </div>
     </section>
   );
 }
 
-/* ─────────── FAQ SECTION ─────────── */
+/* ─────────── FAQ ─────────── */
 const faqs = [
   {
     q: "What metal fabrication services does VEEPEE Engineers offer?",
-    a: "We offer fiber laser cutting, CNC fabrication, custom steel gates & grilles, jaali screens, decorative railings, architectural metalwork, hot-dip galvanizing, industrial manufacturing, pipe repair clamps, dismantling joints, and tubewell fittings — serving residential, commercial, and industrial clients across Varanasi, Uttar Pradesh, and Eastern India.",
+    a: "We offer fiber laser cutting, CNC fabrication, custom steel gates and grilles, jaali screens, decorative railings, architectural metalwork, hot-dip galvanizing, industrial manufacturing, pipe repair clamps, dismantling joints, and tubewell fittings — serving residential, commercial, and industrial clients across Varanasi, Uttar Pradesh, and Eastern India.",
   },
   {
     q: "Where is VEEPEE Engineers located in Varanasi?",
-    a: "Our workshop is at 225/1 Maheshpur Industrial Estate, Varanasi, Uttar Pradesh 221106. Call us at +91-9125142400 or +91-7985759501, or reach us on WhatsApp 24×7.",
+    a: "Our workshop is at 225/1 Maheshpur Industrial Estate, Varanasi, Uttar Pradesh 221106. Call us at +91-9125142400 or +91-7985759501, or reach us on WhatsApp.",
   },
   {
     q: "How do I get a quote for laser cutting or fabrication?",
@@ -947,221 +769,176 @@ const faqs = [
 ];
 
 export function FAQSection() {
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useState<number | null>(0);
+
   return (
     <section
       id="faq"
-      className="relative py-24 bg-near-black border-t border-white/5 overflow-hidden"
+      className="section border-t hairline bg-[color:var(--deep)]"
       itemScope
       itemType="https://schema.org/FAQPage"
     >
-      <LogoWatermark size={850} position="top-right" glow={true} className="z-[1]" />
-      <div className="mx-auto max-w-[900px] px-5 sm:px-6 relative z-[2]">
-        <SectionLabel number="✦" label="FAQ" />
-        <h2 className="font-display text-4xl md:text-6xl text-white leading-[0.95] mb-12">
-          Common <span className="text-gradient-magenta">Questions</span>
-        </h2>
-        <div className="space-y-3">
-          {faqs.map((faq, i) => (
-            <div
-              key={i}
-              className="rounded-lg border border-white/8 bg-card overflow-hidden"
-              itemScope
-              itemProp="mainEntity"
-              itemType="https://schema.org/Question"
-            >
-              <button
-                onClick={() => setOpen(open === i ? null : i)}
-                className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left group"
-                aria-expanded={open === i}
-              >
-                <span
-                  className="font-sans-brand text-sm md:text-base tracking-wide text-white group-hover:text-magenta transition-colors"
-                  itemProp="name"
-                >
-                  {faq.q}
-                </span>
-                <ChevronDown
-                  className={`h-5 w-5 text-magenta shrink-0 transition-transform duration-300 ${
-                    open === i ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-              <div
-                className={`overflow-hidden transition-all duration-300 ${
-                  open === i ? "max-h-[500px]" : "max-h-0"
-                }`}
-                itemScope
-                itemProp="acceptedAnswer"
-                itemType="https://schema.org/Answer"
-              >
-                <p
-                  className="px-6 pb-5 text-sm text-metallic font-body leading-relaxed"
-                  itemProp="text"
-                >
-                  {faq.a}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="mt-12 text-center">
-          <p className="text-metallic font-body text-sm mb-4">
-            Still have questions? We're happy to help.
-          </p>
-          <a
-            href="https://wa.me/919125142400"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-3 text-white font-sans-brand uppercase tracking-[0.2em] text-sm rounded-md"
-            style={{ background: "linear-gradient(135deg,#25D366,#128C7E)" }}
-          >
-            <MessageCircle className="h-4 w-4" /> Chat on WhatsApp
-          </a>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ─────────── TECHNICAL CAPABILITIES & SPECIFICATIONS ─────────── */
-export function TechnicalSpecs() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-100px" });
-
-  const specs = [
-    { material: "Mild Steel (MS)", thickness: "Up to 25 mm", process: "Fiber Laser / Plasma" },
-    { material: "Stainless Steel (SS)", thickness: "Up to 16 mm", process: "Fiber Laser (Nitrogen)" },
-    { material: "Aluminum", thickness: "Up to 12 mm", process: "Fiber Laser" },
-    { material: "Brass & Copper", thickness: "Up to 8 mm", process: "Fiber Laser" },
-    { material: "Galvanized Iron (GI)", thickness: "Up to 6 mm", process: "Fiber Laser / Plasma" },
-  ];
-
-  return (
-    <section ref={ref} id="specs" className="relative py-24 border-t border-white/5 bg-[#0B0B0B] overflow-hidden">
-      <LogoWatermark size={850} position="top-left" glow={true} className="z-[1]" />
-      <div className="absolute inset-0 grid-overlay opacity-15" />
-      <div className="relative z-10 mx-auto max-w-[1400px] px-6">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <SectionLabel number="06" label="Technical Standards" />
-          <h2 className="font-display text-4xl sm:text-5xl md:text-6xl text-white mt-4">
-            Industrial Specs. <br /><span className="text-magenta">Engineered to Tolerance.</span>
+      <div className="shell grid gap-10 lg:grid-cols-[1fr_1.6fr]">
+        <div>
+          <Label>FAQ</Label>
+          <h2 className="mt-4 text-[clamp(1.9rem,4vw,3.1rem)] font-medium leading-[1.02] tracking-[-0.03em] text-[color:var(--ink)]">
+            Questions we get before an order.
           </h2>
-          <RevealText as="p" className="mt-6 text-metallic font-body text-sm sm:text-base leading-relaxed">
-            We operate high-precision fiber laser cutting and bending machinery. Our workflow is optimized to meet the strict design tolerances required by engineering and procurement professionals.
-          </RevealText>
+          <p className="mt-4 text-[14px] leading-relaxed text-[color:var(--ink-soft)]">
+            Something not covered here?{" "}
+            <a
+              href="https://wa.me/919125142400"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[color:var(--accent-ink)] underline underline-offset-2"
+            >
+              Message the workshop
+            </a>
+            .
+          </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8 items-stretch">
-          {/* Capacities Table Card */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="glass rounded-xl p-8 border border-white/10 flex flex-col justify-between"
-          >
-            <div>
-              <h3 className="font-display text-2xl text-white tracking-wide mb-6 flex items-center gap-3">
-                <Layers className="h-5 w-5 text-magenta" /> Material Capacity Matrix
-              </h3>
-              <div className="divide-y divide-white/10">
-                {specs.map((s, idx) => (
-                  <div key={idx} className="py-4 flex justify-between items-center text-sm font-body">
-                    <span className="text-white font-medium">{s.material}</span>
-                    <div className="text-right">
-                      <span className="text-magenta block font-mono font-bold">{s.thickness}</span>
-                      <span className="text-xs text-metallic-dark block">{s.process}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="mt-8 p-4 rounded bg-white/[0.02] border border-white/5 flex items-start gap-3">
-              <Sparkles className="h-5 w-5 text-magenta shrink-0 mt-0.5" />
-              <p className="text-xs text-metallic font-body leading-relaxed">
-                Need thickness levels beyond these specs? Contact us for specialized heavy-duty plasma or mechanical cutting options.
-              </p>
-            </div>
-          </motion.div>
-
-          {/* Machine & Quality Metrics Card */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="flex flex-col gap-6"
-          >
-            {/* System details */}
-            <div className="glass rounded-xl p-8 border border-white/10 flex-1">
-              <h3 className="font-display text-2xl text-white tracking-wide mb-6 flex items-center gap-3">
-                <Cog className="h-5 w-5 text-magenta animate-spin-slow" /> CNC Precision Standards
-              </h3>
-              <div className="grid grid-cols-2 gap-6">
-                <div>
-                  <span className="text-xs text-metallic font-sans-brand tracking-widest uppercase block">Tolerances</span>
-                  <span className="font-display text-3xl text-white block mt-1">± 0.1 mm</span>
-                  <span className="text-[11px] text-metallic-dark font-body block mt-0.5">High-precision repeatability</span>
-                </div>
-                <div>
-                  <span className="text-xs text-metallic font-sans-brand tracking-widest uppercase block">Max Bed Size</span>
-                  <span className="font-display text-3xl text-white block mt-1">3000 × 1500</span>
-                  <span className="text-[11px] text-metallic-dark font-body block mt-0.5">Standard industrial sheets (mm)</span>
-                </div>
-                <div>
-                  <span className="text-xs text-metallic font-sans-brand tracking-widest uppercase block">Supported Formats</span>
-                  <span className="font-display text-lg sm:text-xl text-white block mt-2 font-mono">DXF · DWG · STEP</span>
-                  <span className="text-[11px] text-metallic-dark font-body block mt-0.5">Vector drawing imports</span>
-                </div>
-                <div>
-                  <span className="text-xs text-metallic font-sans-brand tracking-widest uppercase block">Laser Source</span>
-                  <span className="font-display text-3xl text-white block mt-1">5.0 kW</span>
-                  <span className="text-[11px] text-metallic-dark font-body block mt-0.5">Fiber laser generator</span>
+        <div className="border-t hairline">
+          {faqs.map((faq, i) => {
+            const isOpen = open === i;
+            return (
+              <div
+                key={faq.q}
+                className="border-b hairline"
+                itemScope
+                itemProp="mainEntity"
+                itemType="https://schema.org/Question"
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpen(isOpen ? null : i)}
+                  aria-expanded={isOpen}
+                  className="flex w-full items-start justify-between gap-4 py-4 text-left"
+                >
+                  <span
+                    className="text-[14px] font-medium leading-snug text-[color:var(--ink)]"
+                    itemProp="name"
+                  >
+                    {faq.q}
+                  </span>
+                  {isOpen ? (
+                    <ChevronDown className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--ink-muted)]" aria-hidden />
+                  ) : (
+                    <Plus className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--ink-muted)]" aria-hidden />
+                  )}
+                </button>
+                <div
+                  className={`overflow-hidden transition-[max-height] duration-300 ${
+                    isOpen ? "max-h-[420px]" : "max-h-0"
+                  }`}
+                  itemScope
+                  itemProp="acceptedAnswer"
+                  itemType="https://schema.org/Answer"
+                >
+                  <p
+                    className="max-w-[62ch] pb-5 text-[14px] leading-relaxed text-[color:var(--ink-soft)]"
+                    itemProp="text"
+                  >
+                    {faq.a}
+                  </p>
                 </div>
               </div>
-            </div>
-
-            {/* Certifications and Trust credentials */}
-            <div className="glass rounded-xl p-8 border border-white/10">
-              <h3 className="font-display text-xl text-white tracking-wide mb-4 flex items-center gap-3">
-                <Shield className="h-5 w-5 text-magenta" /> Regulatory & Quality Trust
-              </h3>
-              <div className="grid grid-cols-2 gap-4 text-xs font-body">
-                <div className="flex items-center gap-2.5 p-3 rounded bg-white/[0.02] border border-white/5">
-                  <CheckCircle2 className="h-4 w-4 text-magenta shrink-0" />
-                  <div>
-                    <span className="text-white font-medium block">MSME Registered</span>
-                    <span className="text-[10px] text-metallic-dark">UDYAM-UP-75-0001103</span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2.5 p-3 rounded bg-white/[0.02] border border-white/5">
-                  <CheckCircle2 className="h-4 w-4 text-magenta shrink-0" />
-                  <div>
-                    <span className="text-white font-medium block">GST Compliant</span>
-                    <span className="text-[10px] text-metallic-dark">09ABTPJ5945P1ZK</span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2.5 p-3 rounded bg-white/[0.02] border border-white/5">
-                  <CheckCircle2 className="h-4 w-4 text-magenta shrink-0" />
-                  <div>
-                    <span className="text-white font-medium block">ISO 9001:2015</span>
-                    <span className="text-[10px] text-metallic-dark">Quality management</span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2.5 p-3 rounded bg-white/[0.02] border border-white/5">
-                  <CheckCircle2 className="h-4 w-4 text-magenta shrink-0" />
-                  <div>
-                    <span className="text-white font-medium block">IndiaMART Verified</span>
-                    <span className="text-[10px] text-metallic-dark">TrustSEAL Verified</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>
   );
 }
 
-// Hammer is imported but unused in this version; keep for future use
-export { Hammer };
+/* ─────────── TECHNICAL SPECS ─────────── */
+const specs = [
+  { material: "Mild steel (MS)", thickness: "Up to 25 mm", process: "Fiber laser / plasma" },
+  { material: "Stainless steel (SS)", thickness: "Up to 16 mm", process: "Fiber laser, nitrogen" },
+  { material: "Aluminium", thickness: "Up to 12 mm", process: "Fiber laser" },
+  { material: "Brass and copper", thickness: "Up to 8 mm", process: "Fiber laser" },
+  { material: "Galvanized iron (GI)", thickness: "Up to 6 mm", process: "Fiber laser / plasma" },
+];
+
+export function TechnicalSpecs() {
+  return (
+    <section id="specs" className="section border-t hairline">
+      <div className="shell">
+        <div className="max-w-2xl">
+          <Label>Technical</Label>
+          <h2 className="mt-4 text-[clamp(1.9rem,4vw,3.1rem)] font-medium leading-[1.02] tracking-[-0.03em] text-[color:var(--ink)]">
+            What the machines will take.
+          </h2>
+          <p className="mt-5 text-[15px] leading-relaxed text-[color:var(--ink-soft)]">
+            Cutting capacity by material, and the machine envelope a drawing has to fit.
+            Anything outside these limits goes to plasma or mechanical cutting — tell us
+            the thickness and we will say which.
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-10 lg:grid-cols-[1.4fr_1fr]">
+          <div className="overflow-x-auto">
+            <table className="spec-table min-w-[460px]">
+              <thead>
+                <tr>
+                  <th>Material</th>
+                  <th>Thickness</th>
+                  <th>Process</th>
+                </tr>
+              </thead>
+              <tbody>
+                {specs.map((s) => (
+                  <tr key={s.material}>
+                    <td>{s.material}</td>
+                    <td>
+                      <span className="num">{s.thickness}</span>
+                    </td>
+                    <td>{s.process}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-6">
+              {[
+                ["±0.1 mm", "Cut tolerance"],
+                ["3000 × 1500", "Bed size, mm"],
+                ["5.0 kW", "Fiber source"],
+                ["DXF · DWG · STEP", "Import formats"],
+              ].map(([value, label]) => (
+                <div key={label} className="border-t hairline pt-3">
+                  <dt className="mono text-[17px] text-[color:var(--ink)]">{value}</dt>
+                  <dd className="mt-1 text-[12px] text-[color:var(--ink-muted)]">{label}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <div className="mt-8 border-t hairline pt-5">
+              <h3 className="text-[13px] font-medium text-[color:var(--ink)]">
+                Registrations
+              </h3>
+              <ul className="mt-3 space-y-2 text-[13px] text-[color:var(--ink-soft)]">
+                {[
+                  "ISO 9001:2015 quality management",
+                  "GSTIN 09ABTPJ5945P1ZK",
+                  "UDYAM-UP-75-0001103",
+                  "IndiaMART TrustSEAL verified",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <CheckCircle2
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[color:var(--ink-muted)]"
+                      aria-hidden
+                    />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

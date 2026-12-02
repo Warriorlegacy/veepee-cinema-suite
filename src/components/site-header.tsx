@@ -1,136 +1,121 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import logo from "@/assets/veepee-logo.png.asset.json";
-import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
-const primaryLinks = [
+/**
+ * Flat mark: the corner of a cut sheet, two kerfs meeting. No gradient, no
+ * glow — one solid stroke in the accent.
+ */
+export function VeepeeMark({ className = "h-7 w-7" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 28 28"
+      fill="none"
+      aria-hidden
+      className={className}
+      stroke="currentColor"
+      strokeWidth="1.5"
+    >
+      <path d="M2 26V2h24" strokeLinecap="square" className="text-[color:var(--ink)]" />
+      <path d="M9 19v-8h8" strokeLinecap="square" className="text-[color:var(--accent)]" />
+      <path d="M14.5 3.5v5M3.5 14.5h5" strokeLinecap="square" className="text-[color:var(--ink-muted)]" />
+    </svg>
+  );
+}
+
+const nav = [
   { label: "Services", href: "/#services" },
   { label: "Catalogue", href: "/catalogue" },
   { label: "Facilities", href: "/facilities" },
   { label: "Projects", href: "/projects" },
   { label: "Export", href: "/export" },
-  { label: "Contact", href: "/#contact" },
 ];
-
-const extraLinks = [
-  { label: "Pipeline", href: "/catalogue?cat=pipeline-products" },
-  { label: "Fabricated", href: "/catalogue?cat=fabricated-products" },
-  { label: "Loco", href: "/catalogue?cat=loco-products" },
-];
-
-const links = [...primaryLinks, ...extraLinks];
 
 export function SiteHeader() {
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const routerState = useRouterState();
-
-  const path = routerState.location.pathname;
-  const isDarkHeroPage =
-    path === "/" ||
-    path === "/architects" ||
-    path === "/procurement" ||
-    path === "/export" ||
-    path.startsWith("/services") ||
-    path.startsWith("/projects");
-
-  const textColorClass = scrolled || !isDarkHeroPage ? "text-foreground" : "text-white";
-  const textMutedClass = scrolled || !isDarkHeroPage ? "text-muted-foreground" : "text-metallic";
+  const path = useRouterState({ select: (s) => s.location.pathname });
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    setOpen(false);
+  }, [path]);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open]);
 
   return (
-    <>
-      <ScrollProgress />
-      <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          scrolled ? "glass py-3" : "bg-transparent py-5"
-        }`}
+    <header className="sticky top-0 z-50 border-b border-[color:var(--border)] bg-[color:var(--background)]">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded focus:bg-[color:var(--card)] focus:px-3 focus:py-2 focus:text-[13px] focus:text-[color:var(--ink)]"
       >
-      <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-6">
-        <Link to="/" className="flex items-center gap-2 sm:gap-3 group min-w-0 shrink-0">
-          <img
-            src={logo.url}
-            alt="VEEPEE Engineers"
-            width={56}
-            height={56}
-            className="h-12 w-12 sm:h-14 sm:w-14 shrink-0 object-contain drop-shadow-[0_0_24px_rgba(212,20,142,0.55)]"
-          />
-          <div className="leading-none min-w-0">
-            <div className={`font-display text-base sm:text-lg tracking-[0.16em] sm:tracking-[0.18em] ${textColorClass}`}>VEEPEE</div>
-            <div className={`font-sans-brand text-[9px] sm:text-[10px] tracking-[0.28em] sm:tracking-[0.3em] ${textMutedClass}`}>ENGINEERS</div>
-          </div>
+        Skip to content
+      </a>
+      <div className="shell flex h-16 items-center justify-between gap-6">
+        <Link to="/" className="flex items-center gap-2.5" aria-label="VEEPEE Engineers, home">
+          <VeepeeMark />
+          <span className="leading-none">
+            <span className="block text-[15px] font-medium tracking-tight text-[color:var(--ink)]">
+              VEEPEE
+            </span>
+            <span className="mono mt-0.5 block text-[10px] tracking-[0.08em] text-[color:var(--ink-muted)]">
+              ENGINEERS
+            </span>
+          </span>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-5 xl:gap-7 min-w-0">
-          {primaryLinks.map((l) => (
+        <nav className="hidden items-center gap-6 md:flex" aria-label="Primary">
+          {nav.map((item) => (
             <a
-              key={l.href}
-              href={l.href}
-              className={`font-sans-brand text-[12px] xl:text-sm uppercase tracking-[0.18em] xl:tracking-[0.2em] ${textColorClass} hover:text-magenta transition-colors whitespace-nowrap`}
+              key={item.href}
+              href={item.href}
+              className="text-[14px] text-[color:var(--ink-soft)] transition-colors hover:text-[color:var(--ink)]"
             >
-              {l.label}
-            </a>
-          ))}
-          {extraLinks.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              className={`hidden xl:inline font-sans-brand text-sm uppercase tracking-[0.2em] ${textColorClass} hover:text-magenta transition-colors whitespace-nowrap`}
-            >
-              {l.label}
+              {item.label}
             </a>
           ))}
         </nav>
 
-        <div className="hidden lg:flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <ThemeToggle />
-          <a
-            href="/#contact"
-            className="font-sans-brand text-sm uppercase tracking-[0.2em] px-5 py-2.5 bg-magenta-gradient text-white rounded-md hover:shadow-magenta transition-all"
-          >
-            Get Quote
+          <a href="/#contact" className="btn btn-primary btn-sm hidden sm:inline-flex">
+            Request a quote
           </a>
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            aria-label={open ? "Close menu" : "Open menu"}
+            className="grid h-9 w-9 place-items-center rounded-md border hairline text-[color:var(--ink-soft)] md:hidden"
+          >
+            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
         </div>
-
-        <button
-          aria-label="Menu"
-          onClick={() => setOpen((o) => !o)}
-          className={`lg:hidden ${textColorClass}`}
-        >
-          {open ? <X /> : <Menu />}
-        </button>
       </div>
 
       {open && (
-        <div className="lg:hidden glass mt-3 mx-4 rounded-lg p-6 flex flex-col gap-4">
-          {links.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              onClick={() => setOpen(false)}
-              className="font-sans-brand text-sm uppercase tracking-[0.2em] text-foreground hover:text-magenta"
-            >
-              {l.label}
+        <div id="mobile-nav" className="border-t hairline bg-[color:var(--card)] md:hidden">
+          <nav className="shell flex flex-col py-2" aria-label="Mobile">
+            {nav.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="flex h-11 items-center text-[15px] text-[color:var(--ink-soft)]"
+              >
+                {item.label}
+              </a>
+            ))}
+            <a href="/#contact" className="btn btn-primary my-2">
+              Request a quote
             </a>
-          ))}
-          <a
-            href="/#contact"
-            onClick={() => setOpen(false)}
-            className="font-sans-brand text-sm uppercase tracking-[0.2em] px-5 py-3 bg-magenta-gradient text-white rounded-md text-center"
-          >
-            Get Quote
-          </a>
+          </nav>
         </div>
       )}
     </header>
-    </>
   );
 }

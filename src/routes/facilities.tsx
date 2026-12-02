@@ -1,14 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion } from "framer-motion";
-import {
-  ArrowRight, Factory, Phone, Cog,
-  Zap, Layers, Ruler, Wrench, Flame, ShieldCheck, Sparkles, GitCommitHorizontal,
-  Gauge, Beaker, CircleDot,
-} from "lucide-react";
+import { ArrowRight, Phone } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
-import { LogoWatermark } from "@/components/ui/logo-watermark";
+import { Section } from "@/components/ui/section";
+import { Eyebrow, WorkTag } from "@/components/ui/work-tag";
 import { facilities } from "@/data/catalogue-data";
 
 /* ─── Detailed per-machine specifications ────────────────────────────
@@ -18,7 +14,6 @@ import { facilities } from "@/data/catalogue-data";
    name / short description. */
 type MachineSpec = {
   id: string;
-  Icon: typeof Zap;
   tagline: string;
   process: string;
   capacity: string[];
@@ -30,9 +25,10 @@ type MachineSpec = {
 const machineSpecs: MachineSpec[] = [
   {
     id: "fiber-laser",
-    Icon: Zap,
-    tagline: "5 kW IPG-class fiber laser — contour cutting from delicate jaali work to 20 mm structural plate on a single bed.",
-    process: "CNC fiber laser cutting with auto-focus head, assist-gas control (N₂ / O₂ / compressed air) and nested part programming from DXF / DWG / STEP.",
+    tagline:
+      "5 kW IPG-class fiber laser — contour cutting from delicate jaali work to 20 mm structural plate on a single bed.",
+    process:
+      "CNC fiber laser cutting with auto-focus head, assist-gas control (N₂ / O₂ / compressed air) and nested part programming from DXF / DWG / STEP.",
     capacity: [
       "Sheet size — 3000 × 1500 mm",
       "Rapid traverse — up to 100 m/min",
@@ -51,13 +47,18 @@ const machineSpecs: MachineSpec[] = [
       "Aluminium — up to 8 mm",
       "Brass & Copper — up to 6 mm",
     ],
-    applications: ["Architectural jaalis", "Gate & railing panels", "Loco brackets", "Fabricated flanges & gussets"],
+    applications: [
+      "Architectural jaalis",
+      "Gate & railing panels",
+      "Loco brackets",
+      "Fabricated flanges & gussets",
+    ],
   },
   {
     id: "cnc-press-brake",
-    Icon: Layers,
     tagline: "Hydraulic CNC press brake — cold-formed bends without thermal deformation or sparks.",
-    process: "Cold forming with CNC back-gauge, servo-controlled ram descent and programmable bend sequence. Punch/die tooling library for V-bend, U-bend, hemming and off-set forming.",
+    process:
+      "Cold forming with CNC back-gauge, servo-controlled ram descent and programmable bend sequence. Punch/die tooling library for V-bend, U-bend, hemming and off-set forming.",
     capacity: [
       "Bending length — up to 3200 mm",
       "Press tonnage — heavy-plate class",
@@ -76,13 +77,19 @@ const machineSpecs: MachineSpec[] = [
       "Aluminium plate up to 10 mm",
       "Pre-coated / galvanised sheet (protected tooling)",
     ],
-    applications: ["Enclosures & panels", "Structural sections", "Pipeline covers & gusset plates", "Loco / railway trays"],
+    applications: [
+      "Enclosures & panels",
+      "Structural sections",
+      "Pipeline covers & gusset plates",
+      "Loco / railway trays",
+    ],
   },
   {
     id: "three-roll-bender",
-    Icon: GitCommitHorizontal,
-    tagline: "Pyramid three-roll bender — controlled radii on pipe, tube and structural section without kinking.",
-    process: "Three-roll cold rolling with pyramid roll geometry. Progressive pinch of the top roll produces continuous, uniform curvature over long pieces. Suitable for arches, structural rings and pipeline segments.",
+    tagline:
+      "Pyramid three-roll bender — controlled radii on pipe, tube and structural section without kinking.",
+    process:
+      "Three-roll cold rolling with pyramid roll geometry. Progressive pinch of the top roll produces continuous, uniform curvature over long pieces. Suitable for arches, structural rings and pipeline segments.",
     capacity: [
       "Pipe & tube up to Ø 150 mm NB",
       "Angle, channel, flat and square section",
@@ -101,13 +108,18 @@ const machineSpecs: MachineSpec[] = [
       "Structural sections — angle, channel, RHS",
       "Non-ferrous tube on request",
     ],
-    applications: ["Pipeline segments", "Structural arches & rings", "Balustrade curves", "Roll-cage frames"],
+    applications: [
+      "Pipeline segments",
+      "Structural arches & rings",
+      "Balustrade curves",
+      "Roll-cage frames",
+    ],
   },
   {
     id: "cnc-machining",
-    Icon: Wrench,
     tagline: "CNC turning, milling and boring — tight-tolerance machined parts is our core domain.",
-    process: "CNC lathes and machining centres running from CAM-generated tool paths. First-article inspection, in-process gauging and CMM verification for tolerance-critical loco and pipeline hardware.",
+    process:
+      "CNC lathes and machining centres running from CAM-generated tool paths. First-article inspection, in-process gauging and CMM verification for tolerance-critical loco and pipeline hardware.",
     capacity: [
       "CNC turning — chuck size up to 315 mm",
       "CNC milling — 3-axis machining centre",
@@ -126,13 +138,18 @@ const machineSpecs: MachineSpec[] = [
       "Cast iron & SG iron",
       "Non-ferrous — brass, bronze, aluminium",
     ],
-    applications: ["Pipeline flanges & fittings", "Loco brake gear pins & bushes", "Coupling components", "Fabricated hardware"],
+    applications: [
+      "Pipeline flanges & fittings",
+      "Loco brake gear pins & bushes",
+      "Coupling components",
+      "Fabricated hardware",
+    ],
   },
   {
     id: "welding-fab",
-    Icon: Flame,
     tagline: "Multi-station MIG / TIG / SMAW welding — pipeline, structural and loco assemblies.",
-    process: "Dedicated welding bays with jigs and fixtures for repeatable weldments. Qualified welders following ASME Sec IX / AWS D1.1 procedures on request. Root, hot-pass and cap sequencing on pipeline segments.",
+    process:
+      "Dedicated welding bays with jigs and fixtures for repeatable weldments. Qualified welders following ASME Sec IX / AWS D1.1 procedures on request. Root, hot-pass and cap sequencing on pipeline segments.",
     capacity: [
       "Multi-station bays (structural, pipeline, loco)",
       "MIG (GMAW) — production speed",
@@ -151,13 +168,19 @@ const machineSpecs: MachineSpec[] = [
       "Structural sections — RHS, ISMB, ISMC",
       "Dissimilar joints with qualified WPS",
     ],
-    applications: ["Pipeline spool fabrication", "Loco underframes & brackets", "Fabricated skids & hoppers", "Railway coach hardware"],
+    applications: [
+      "Pipeline spool fabrication",
+      "Loco underframes & brackets",
+      "Fabricated skids & hoppers",
+      "Railway coach hardware",
+    ],
   },
   {
     id: "powder-coating",
-    Icon: Sparkles,
-    tagline: "Seven-tank pre-treatment + oven-cured powder — architectural finishes at production scale.",
-    process: "Pre-treatment (degrease → derust → phosphate → passivate → rinse → DM rinse) followed by electrostatic powder spray and gas-fired convection oven cure. Colour-consistent batches across gates, railings and industrial parts.",
+    tagline:
+      "Seven-tank pre-treatment + oven-cured powder — architectural finishes at production scale.",
+    process:
+      "Pre-treatment (degrease → derust → phosphate → passivate → rinse → DM rinse) followed by electrostatic powder spray and gas-fired convection oven cure. Colour-consistent batches across gates, railings and industrial parts.",
     capacity: [
       "Batch oven — accommodates gate & railing panels",
       "Electrostatic spray booths",
@@ -176,13 +199,19 @@ const machineSpecs: MachineSpec[] = [
       "Polyester & epoxy-polyester powders",
       "Architectural, industrial & textured finishes",
     ],
-    applications: ["Gates & railings", "Facade panels & jaalis", "Industrial enclosures", "Loco hardware & brackets"],
+    applications: [
+      "Gates & railings",
+      "Facade panels & jaalis",
+      "Industrial enclosures",
+      "Loco hardware & brackets",
+    ],
   },
   {
     id: "hot-dip-galv",
-    Icon: ShieldCheck,
-    tagline: "Coordinated hot-dip galvanizing (partner line) — corrosion protection for pipeline & structural work.",
-    process: "Batch hot-dip galvanizing per IS 4759 / ASTM A123: caustic degrease → acid pickle → flux → molten zinc immersion (~450 °C) → quench / passivate. Coordinated through our approved partner line with dispatch back to Maheshpur for inspection.",
+    tagline:
+      "Coordinated hot-dip galvanizing (partner line) — corrosion protection for pipeline & structural work.",
+    process:
+      "Batch hot-dip galvanizing per IS 4759 / ASTM A123: caustic degrease → acid pickle → flux → molten zinc immersion (~450 °C) → quench / passivate. Coordinated through our approved partner line with dispatch back to Maheshpur for inspection.",
     capacity: [
       "Kettle size accommodates pipeline & structural pieces",
       "Batch scheduling with pre-treatment control",
@@ -201,19 +230,43 @@ const machineSpecs: MachineSpec[] = [
       "Bolts, nuts and hardware",
       "Structural gratings & handrails",
     ],
-    applications: ["Buried / outdoor pipelines", "Structural steelwork", "Handrails & walkways", "Long-life industrial hardware"],
+    applications: [
+      "Buried / outdoor pipelines",
+      "Structural steelwork",
+      "Handrails & walkways",
+      "Long-life industrial hardware",
+    ],
   },
 ];
 
-const specBucketMeta: {
-  key: keyof Pick<MachineSpec, "capacity" | "tolerances" | "materials" | "applications">;
-  label: string;
-  Icon: typeof Zap;
-}[] = [
-  { key: "capacity", label: "Capacity", Icon: Gauge },
-  { key: "tolerances", label: "Tolerances", Icon: Ruler },
-  { key: "materials", label: "Materials", Icon: Beaker },
-  { key: "applications", label: "Typical Applications", Icon: CircleDot },
+const specBuckets = [
+  { key: "capacity", label: "Capacity" },
+  { key: "tolerances", label: "Tolerances" },
+  { key: "materials", label: "Materials" },
+  { key: "applications", label: "Typical applications" },
+] as const;
+
+const headerFacts = [
+  "Maheshpur Industrial Estate, Varanasi",
+  "Operating since 1976",
+  `${machineSpecs.length} processing stations`,
+  "CNC-driven production",
+  "Job work welcome",
+];
+
+const workingStandards = [
+  {
+    title: "In-house quality control",
+    body: "First-article inspection, dimensional checks and weld visual inspection on every batch. Radiography and DPT on request.",
+  },
+  {
+    title: "Buy-to-drawing",
+    body: "Send DXF, STEP or PDF drawings. We quote, cut, form, machine, coat and ship as one accountable line.",
+  },
+  {
+    title: "Job-work welcome",
+    body: "Spare laser bed, press-brake and machining hours are booked as job work for architects, fabricators and OEMs across Eastern India.",
+  },
 ];
 
 export const Route = createFileRoute("/facilities")({
@@ -289,9 +342,17 @@ export const Route = createFileRoute("/facilities")({
                   additionalProperty: [
                     { "@type": "PropertyValue", name: "Process", value: m.process },
                     { "@type": "PropertyValue", name: "Capacity", value: m.capacity.join("; ") },
-                    { "@type": "PropertyValue", name: "Tolerances", value: m.tolerances.join("; ") },
+                    {
+                      "@type": "PropertyValue",
+                      name: "Tolerances",
+                      value: m.tolerances.join("; "),
+                    },
                     { "@type": "PropertyValue", name: "Materials", value: m.materials.join("; ") },
-                    { "@type": "PropertyValue", name: "Applications", value: m.applications.join("; ") },
+                    {
+                      "@type": "PropertyValue",
+                      name: "Applications",
+                      value: m.applications.join("; "),
+                    },
                   ],
                   brand: { "@type": "Brand", name: "VEEPEE Engineers" },
                   manufacturer: {
@@ -339,294 +400,234 @@ export const Route = createFileRoute("/facilities")({
 
 function FacilitiesPage() {
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-white overflow-x-hidden">
+    <div className="min-h-screen bg-[color:var(--background)] text-[color:var(--ink)]">
       <SiteHeader />
 
-      {/* HERO */}
-      <section className="relative pt-32 pb-20 bg-near-black overflow-hidden">
-        <LogoWatermark opacity={0.08} size={700} position="top-right" glow={true} className="z-[1]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(212,20,142,0.08),transparent_70%)]" />
-        <div className="relative mx-auto max-w-[1400px] px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-          >
-            <div className="flex items-center gap-3 text-magenta font-sans-brand text-[11px] uppercase tracking-[0.35em] mb-6">
-              <div className="w-8 h-px bg-magenta" />
-              Plant &amp; Machinery
-            </div>
-            <h1 className="font-display text-5xl sm:text-6xl md:text-7xl leading-[0.95] max-w-4xl">
-              Our <span className="text-gradient-magenta">Capabilities</span>,<br />
-              not our product list.
-            </h1>
-            <p className="mt-6 text-metallic font-body text-lg max-w-2xl leading-relaxed">
-              Machines, processes and floor capacity at our Maheshpur Industrial Estate workshop — kept separate
-              from the sellable catalogue so buyers see products, and engineers see the plant behind them.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <span className="px-3 py-1.5 border border-white/10 rounded text-[10px] font-sans-brand uppercase tracking-[0.2em] text-metallic">
-                Maheshpur Industrial Estate · Varanasi
-              </span>
-              <span className="px-3 py-1.5 border border-white/10 rounded text-[10px] font-sans-brand uppercase tracking-[0.2em] text-metallic">
-                Since 1976
-              </span>
-              <span className="px-3 py-1.5 border border-white/10 rounded text-[10px] font-sans-brand uppercase tracking-[0.2em] text-metallic">
-                CNC-driven · Job Work Welcome
-              </span>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* MACHINE GRID */}
-      <section className="py-16 bg-[#0A0A0A]">
-        <div className="mx-auto max-w-[1400px] px-6">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="font-display text-3xl md:text-4xl text-white tracking-wide">
-                Plant Overview
-              </h2>
-              <p className="mt-2 text-metallic font-body text-sm max-w-xl">
-                Quick snapshot of every machine. Scroll down for detailed process, tolerance and material specs.
-              </p>
-            </div>
-            <a
-              href="#specifications"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-magenta/40 text-magenta hover:bg-magenta/10 text-[10px] font-sans-brand uppercase tracking-[0.22em] transition-all"
+      <main>
+        <section className="border-b hairline bg-[color:var(--deep)]">
+          <div className="shell py-12 md:py-16">
+            <nav
+              className="mono flex items-center gap-2 text-[11px] text-[color:var(--ink-muted)]"
+              aria-label="Breadcrumb"
             >
-              Jump to detailed specs <ArrowRight className="h-3.5 w-3.5" />
-            </a>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {facilities.map((f, i) => (
-              <motion.a
-                key={f.id}
-                href={`#specifications`}
-                aria-label={`Jump to detailed specifications for ${f.name}`}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.5, delay: i * 0.05 }}
-                className="group relative block rounded-xl p-6 bg-card border border-white/5 hover:border-magenta/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0A]"
-              >
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="h-10 w-10 grid place-items-center rounded-lg bg-magenta/10 border border-magenta/20 text-magenta shrink-0">
-                    <Factory className="h-5 w-5" />
-                  </div>
-                  <span className="text-[10px] font-sans-brand uppercase tracking-[0.25em] text-magenta">
-                    {f.shortName}
-                  </span>
-                </div>
-                <h3 className="font-display text-xl text-white tracking-wide leading-tight">
-                  {f.name}
-                </h3>
-                <p className="mt-2 text-[11px] font-sans-brand uppercase tracking-[0.2em] text-white/70">
-                  {f.spec}
-                </p>
-                <p className="mt-3 text-sm text-metallic font-body leading-relaxed">
-                  {f.description}
-                </p>
-                <div className="mt-4 pt-4 border-t border-white/5 text-xs font-body text-white/60">
-                  <span className="text-white/40 uppercase tracking-[0.2em] text-[9px] font-sans-brand block mb-1">
-                    Capacity
-                  </span>
-                  {f.capacity}
-                </div>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-magenta font-sans-brand text-[10px] uppercase tracking-[0.22em] opacity-0 group-hover:opacity-100 transition-opacity">
-                  View full spec <ArrowRight className="h-3 w-3" />
-                </span>
-              </motion.a>
-            ))}
-          </div>
-        </div>
-      </section>
+              <Link to="/" className="transition-colors hover:text-[color:var(--ink)]">
+                Home
+              </Link>
+              <span aria-hidden>/</span>
+              <span className="text-[color:var(--ink-soft)]">Facilities</span>
+            </nav>
 
+            <Eyebrow className="mt-8">Plant &amp; machinery</Eyebrow>
 
-
-      {/* DETAILED SPEC CARDS — per-machine process, capacity, tolerances, materials */}
-      <section id="specifications" className="py-20 bg-near-black border-t border-white/5">
-        <div className="mx-auto max-w-[1400px] px-6">
-          <div className="mb-12 max-w-3xl">
-            <div className="flex items-center gap-3 text-magenta font-sans-brand text-[11px] uppercase tracking-[0.35em] mb-4">
-              <div className="w-8 h-px bg-magenta" />
-              Equipment Specifications
-            </div>
-            <h2 className="font-display text-4xl md:text-5xl leading-[1.05] text-white">
-              Every machine, <span className="text-gradient-magenta">on record</span>.
-            </h2>
-            <p className="mt-4 text-metallic font-body text-lg leading-relaxed">
-              Process, working envelope, achievable tolerances and material range for every station on the shop floor —
-              so engineers, architects and procurement teams can qualify VEEPEE without a site visit.
+            <h1 className="mt-4 max-w-3xl text-[clamp(2rem,4.5vw,3.4rem)] font-medium leading-[1.02] tracking-[-0.035em]">
+              The plant behind the products.
+            </h1>
+            <p className="mt-5 max-w-[68ch] text-[15px] leading-relaxed text-[color:var(--ink-soft)]">
+              Machines, processes and floor capacity at our Maheshpur Industrial Estate workshop.
+              Kept separate from the sellable catalogue, so buyers see products and engineers see
+              the plant behind them.
             </p>
-          </div>
 
-          <div className="space-y-6">
-            {machineSpecs.map((m, i) => {
-              const facility = facilities.find((f) => f.id === m.id);
-              if (!facility) return null;
-              const MachineIcon = m.Icon;
-              return (
-                <motion.article
-                  key={m.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-60px" }}
-                  transition={{ duration: 0.6, delay: Math.min(i, 3) * 0.05 }}
-                  className="group relative rounded-2xl border border-white/5 bg-card/60 hover:border-magenta/30 transition-all overflow-hidden"
-                  aria-labelledby={`spec-${m.id}-title`}
-                >
-                  {/* Header row */}
-                  <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_auto] gap-6 items-start p-6 md:p-8 border-b border-white/5 bg-gradient-to-br from-white/[0.02] to-transparent">
-                    <div className="h-14 w-14 grid place-items-center rounded-xl bg-magenta/10 border border-magenta/25 text-magenta shrink-0">
-                      <MachineIcon className="h-7 w-7" strokeWidth={1.6} />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-3 mb-2">
-                        <span className="text-[10px] font-sans-brand uppercase tracking-[0.28em] text-magenta">
-                          {facility.shortName}
-                        </span>
-                        <span className="hidden md:inline text-white/20">·</span>
-                        <span className="text-[10px] font-sans-brand uppercase tracking-[0.2em] text-white/50">
-                          {facility.spec}
+            <ul className="mono mt-8 flex flex-wrap gap-x-8 gap-y-2 text-[11px] text-[color:var(--ink-muted)]">
+              {headerFacts.map((fact) => (
+                <li key={fact}>{fact}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="section">
+          <div className="shell grid gap-12 md:grid-cols-[260px_minmax(0,1fr)] md:gap-16">
+            <aside className="md:sticky md:top-24 md:self-start">
+              <Eyebrow>Equipment specifications</Eyebrow>
+              <h2 className="mt-4 max-w-[15ch] text-[clamp(1.7rem,3vw,2.35rem)] font-medium leading-[1.08] tracking-[-0.03em]">
+                Every machine, on record.
+              </h2>
+              <p className="mt-4 max-w-[36ch] text-[13.5px] leading-relaxed text-[color:var(--ink-soft)]">
+                Process, working envelope, achievable tolerances and material range for every
+                station on the shop floor.
+              </p>
+
+              <nav aria-label="Machines on this page" className="mt-8 border-t hairline">
+                {machineSpecs.map((m, i) => {
+                  const facility = facilities.find((f) => f.id === m.id);
+                  if (!facility) return null;
+                  return (
+                    <a
+                      key={m.id}
+                      href={`#${m.id}`}
+                      className="flex items-baseline justify-between gap-4 border-b hairline py-2.5 text-[12.5px] text-[color:var(--ink-soft)] transition-colors hover:text-[color:var(--ink)]"
+                    >
+                      <span>{facility.name}</span>
+                      <span className="mono shrink-0 text-[10px] text-[color:var(--ink-muted)]">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                    </a>
+                  );
+                })}
+              </nav>
+            </aside>
+
+            <div>
+              <div>
+                {machineSpecs.map((m, i) => {
+                  const facility = facilities.find((f) => f.id === m.id);
+                  if (!facility) return null;
+                  return (
+                    <article
+                      key={m.id}
+                      id={m.id}
+                      className="scroll-mt-24 border-t hairline py-10 first:border-t-0 first:pt-0 last:pb-0"
+                      aria-labelledby={`spec-${m.id}-title`}
+                    >
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+                        <WorkTag
+                          code={facility.shortName}
+                          items={[facility.spec]}
+                          className="flex-wrap"
+                        />
+                        <span className="mono text-[11px] text-[color:var(--ink-muted)]">
+                          {String(i + 1).padStart(2, "0")} /{" "}
+                          {String(machineSpecs.length).padStart(2, "0")}
                         </span>
                       </div>
-                      <h3 id={`spec-${m.id}-title`} className="font-display text-2xl md:text-3xl text-white tracking-wide leading-tight">
+
+                      <h3
+                        id={`spec-${m.id}-title`}
+                        className="mt-4 text-[clamp(1.35rem,2.4vw,1.8rem)] font-medium leading-tight tracking-[-0.025em]"
+                      >
                         {facility.name}
                       </h3>
-                      <p className="mt-3 text-metallic font-body text-sm md:text-base leading-relaxed max-w-3xl">
+                      <p className="mt-3 max-w-[68ch] text-[15px] leading-relaxed text-[color:var(--ink-soft)]">
                         {m.tagline}
                       </p>
-                    </div>
-                    <div className="md:text-right md:min-w-[180px]">
-                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/10 bg-white/[0.03] text-[10px] font-sans-brand uppercase tracking-[0.22em] text-white/70">
-                        <Factory className="h-3 w-3" /> Maheshpur Floor
-                      </div>
-                    </div>
-                  </div>
+                      <p className="mt-2 max-w-[68ch] text-[13.5px] leading-relaxed text-[color:var(--ink-muted)]">
+                        {facility.description}
+                      </p>
 
-                  {/* Process paragraph */}
-                  <div className="px-6 md:px-8 py-6 border-b border-white/5">
-                    <div className="flex items-center gap-2 mb-2 text-magenta">
-                      <Cog className="h-4 w-4" />
-                      <span className="font-sans-brand text-[10px] uppercase tracking-[0.28em]">Process</span>
-                    </div>
-                    <p className="text-metallic font-body text-sm md:text-[15px] leading-relaxed">
-                      {m.process}
+                      <dl className="mt-6 border-t hairline">
+                        <div className="grid gap-1.5 border-b hairline py-4 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-6">
+                          <dt className="mono text-[11px] text-[color:var(--ink-muted)]">
+                            Process
+                          </dt>
+                          <dd className="max-w-[62ch] text-[13.5px] leading-relaxed text-[color:var(--ink-soft)]">
+                            {m.process}
+                          </dd>
+                        </div>
+
+                        {specBuckets.map((bucket) => (
+                          <div
+                            key={bucket.key}
+                            className="grid gap-1.5 border-b hairline py-4 last:border-b-0 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-6"
+                          >
+                            <dt className="mono text-[11px] text-[color:var(--ink-muted)]">
+                              {bucket.label}
+                            </dt>
+                            <dd>
+                              <ul className="space-y-1">
+                                {bucket.key === "capacity" ? (
+                                  <li className="text-[13.5px] leading-relaxed text-[color:var(--ink)]">
+                                    {facility.capacity}
+                                  </li>
+                                ) : null}
+                                {m[bucket.key].map((line) => (
+                                  <li
+                                    key={line}
+                                    className="text-[13.5px] leading-relaxed text-[color:var(--ink-soft)]"
+                                  >
+                                    {line}
+                                  </li>
+                                ))}
+                              </ul>
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </article>
+                  );
+                })}
+              </div>
+
+              <div className="mt-10 border-t hairline pt-6">
+                <p className="max-w-[60ch] text-[13.5px] leading-relaxed text-[color:var(--ink-soft)]">
+                  Need a machine-level capability statement or process qualification record for
+                  vendor registration? We can share PQR, WPS and calibration certificates on
+                  request.
+                </p>
+                <a
+                  href="https://wa.me/919125142400?text=Hi%2C%20please%20share%20your%20plant%20capability%20statement%20and%20PQR%2FWPS."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-secondary mt-4"
+                >
+                  Request documentation
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <Section tight className="border-t hairline bg-[color:var(--deep)]">
+          <div className="grid gap-10 md:grid-cols-[260px_minmax(0,1fr)] md:gap-16">
+            <div>
+              <Eyebrow>How we work</Eyebrow>
+              <h2 className="mt-4 max-w-[14ch] text-[clamp(1.7rem,3vw,2.35rem)] font-medium leading-[1.08] tracking-[-0.03em]">
+                What you can hold us to.
+              </h2>
+            </div>
+
+            <ol className="border-t hairline">
+              {workingStandards.map((item, i) => (
+                <li
+                  key={item.title}
+                  className="grid grid-cols-[2rem_minmax(0,1fr)] gap-4 border-b hairline py-5 first:pt-0 last:border-b-0 last:pb-0"
+                >
+                  <span className="mono pt-0.5 text-[11px] text-[color:var(--ink-muted)]">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <h3 className="text-[16px] font-medium tracking-[-0.01em]">{item.title}</h3>
+                    <p className="mt-1.5 max-w-[62ch] text-[13.5px] leading-relaxed text-[color:var(--ink-soft)]">
+                      {item.body}
                     </p>
                   </div>
-
-                  {/* 4-bucket spec grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
-                    {specBucketMeta.map((b) => {
-                      const BucketIcon = b.Icon;
-                      const items = m[b.key];
-                      return (
-                        <div
-                          key={b.key}
-                          className="p-6 md:p-7 border-t border-white/5 md:border-t-0 md:border-l first:md:border-l-0 border-white/5 bg-white/[0.01]"
-                        >
-                          <div className="flex items-center gap-2 mb-3 text-white/70">
-                            <BucketIcon className="h-4 w-4 text-magenta" />
-                            <span className="font-sans-brand text-[10px] uppercase tracking-[0.28em]">
-                              {b.label}
-                            </span>
-                          </div>
-                          <ul className="space-y-2">
-                            {items.map((line) => (
-                              <li
-                                key={line}
-                                className="flex gap-2 text-[13px] leading-snug text-white/85 font-body"
-                              >
-                                <span aria-hidden className="mt-1.5 h-1 w-1 rounded-full bg-magenta/70 shrink-0" />
-                                <span>{line}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </motion.article>
-              );
-            })}
+                </li>
+              ))}
+            </ol>
           </div>
+        </Section>
 
-          {/* Anchor CTA */}
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/5 bg-white/[0.02] px-6 py-5">
-            <p className="text-metallic font-body text-sm max-w-xl">
-              Need a machine-level capability statement or process qualification record for vendor registration?
-              We can share PQR, WPS and calibration certificates on request.
-            </p>
-            <a
-              href="https://wa.me/919125142400?text=Hi%2C%20please%20share%20your%20plant%20capability%20statement%20and%20PQR%2FWPS."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-magenta-gradient text-white font-sans-brand text-xs uppercase tracking-[0.2em] hover:shadow-magenta transition-all"
-            >
-              Request documentation <ArrowRight className="h-4 w-4" />
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* QUALITY / STANDARDS STRIP */}
-      <section className="py-14 border-y border-white/5 bg-near-black">
-        <div className="mx-auto max-w-[1400px] px-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
-            {
-              t: "In-house quality control",
-              d: "First-article inspection, dimensional checks and weld visual inspection on every batch. Radiography and DPT on request.",
-            },
-            {
-              t: "Buy-to-drawing",
-              d: "Send us DXF / STEP / PDF drawings — we quote, cut, form, machine, coat and ship as a single accountable line.",
-            },
-            {
-              t: "Job-work welcome",
-              d: "Spare laser bed, press-brake and machining hours are booked as job work for architects, fabricators and OEMs across Eastern India.",
-            },
-          ].map((b) => (
-            <div key={b.t} className="rounded-xl border border-white/5 p-5 bg-white/[0.02]">
-              <div className="flex items-center gap-2 mb-2 text-magenta">
-                <Cog className="h-4 w-4" />
-                <span className="font-sans-brand text-[10px] uppercase tracking-[0.25em]">Standard</span>
-              </div>
-              <h3 className="font-display text-lg text-white">{b.t}</h3>
-              <p className="mt-2 text-sm text-metallic font-body leading-relaxed">{b.d}</p>
+        <Section tight className="border-t hairline">
+          <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+            <div>
+              <Eyebrow>Start a job</Eyebrow>
+              <h2 className="mt-4 max-w-[22ch] text-[clamp(1.8rem,3.4vw,2.6rem)] font-medium leading-[1.05] tracking-[-0.03em]">
+                Have a drawing? We can make it.
+              </h2>
+              <p className="mt-3 max-w-[58ch] text-[14px] leading-relaxed text-[color:var(--ink-soft)]">
+                Share a DXF, STEP or PDF and we'll come back with a fabrication plan and quote.
+              </p>
             </div>
-          ))}
-        </div>
-      </section>
 
-      {/* CTA */}
-      <section className="py-20 bg-gradient-to-b from-[#0A0A0A] to-near-black">
-        <div className="mx-auto max-w-[1400px] px-6 text-center">
-          <h2 className="font-display text-4xl md:text-5xl text-white">
-            Have a drawing?{" "}
-            <span className="text-gradient-magenta">We can make it.</span>
-          </h2>
-          <p className="mt-4 text-metallic font-body text-lg max-w-xl mx-auto">
-            Share a DXF, STEP or PDF and we'll come back with a fabrication plan and quote.
-          </p>
-          <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href="https://wa.me/919125142400?text=Hi%2C%20I%27d%20like%20to%20discuss%20a%20fabrication%20job."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#25D366] text-white font-sans-brand text-sm uppercase tracking-[0.15em] rounded-lg hover:bg-[#1ebe5a] transition-all"
-            >
-              <Phone className="h-4 w-4" /> WhatsApp Us
-            </a>
-            <Link
-              to="/catalogue"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-magenta-gradient text-white font-sans-brand text-sm uppercase tracking-[0.15em] rounded-lg hover:shadow-magenta transition-all"
-            >
-              Browse Products <ArrowRight className="h-4 w-4" />
-            </Link>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <a
+                href="https://wa.me/919125142400?text=Hi%2C%20I%27d%20like%20to%20discuss%20a%20fabrication%20job."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary"
+              >
+                <Phone className="h-4 w-4" aria-hidden />
+                WhatsApp us
+              </a>
+              <Link to="/catalogue" className="btn btn-secondary">
+                Browse products
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </Section>
+      </main>
 
       <SiteFooter />
       <WhatsAppFloat />

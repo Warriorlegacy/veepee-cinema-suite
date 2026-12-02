@@ -1,33 +1,58 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
-import { 
-  Building2, Globe, FileText, CheckCircle2, 
-  ArrowRight, Download, Upload, Loader2, Send 
-} from "lucide-react";
+import { ArrowRight, CheckCircle2, Download } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
-import { LogoWatermark } from "@/components/ui/logo-watermark";
-import { LazyClientCanvas } from "@/components/three/lazy";
-import { LazyWorkshopScene } from "@/components/three/lazy";
+import { Section } from "@/components/ui/section";
+import { Eyebrow } from "@/components/ui/work-tag";
 import { trackEvent } from "@/lib/analytics";
+import { sendEnquiry, type ContactMethod } from "@/lib/enquiry";
 
 const workshopImg = "/assets/banners/industrial-manufacturing-hero.webp";
-const productIndustrial = "/catalogue/generated/p_fb_1.webp";
-const projectHero = "/catalogue/self-designing-facades/facade-sample.png";
+const perforatedPlatform = "/catalogue/generated/p_fb_2.webp";
+const fabricatedFrame = "/catalogue/generated/p_fb_4.webp";
 
 export const Route = createFileRoute("/export")({
-  head: () => ({
-    meta: [
-      { title: "Export Custom Metal Fabrication · VEEPEE Engineers" },
-      { name: "description", content: "Reliable B2B custom metal fabrication and laser cutting export services. Built for precision and international delivery standards." },
-      { property: "og:title", content: "Export Custom Metal Fabrication · VEEPEE Engineers" },
-      { property: "og:description", content: "Reliable B2B custom metal fabrication export services. Certified quality and packaging standards." },
-      { property: "og:url", content: "/export" },
-    ],
-    links: [{ rel: "canonical", href: "/export" }],
-  }),
+  head: () => {
+    const title = "Export Custom Metal Fabrication · VEEPEE Engineers";
+    const description =
+      "Reliable B2B custom metal fabrication and laser cutting export services. Built for precision and international delivery standards.";
+    const url = "https://veepeeengr.com/export";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        {
+          property: "og:description",
+          content:
+            "Reliable B2B custom metal fabrication export services. Certified quality and packaging standards.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: url },
+        { property: "og:locale", content: "en_IN" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+      ],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://veepeeengr.com" },
+              { "@type": "ListItem", position: 2, name: "Export", item: url },
+            ],
+          }),
+        },
+      ],
+    };
+  },
   component: ExportLandingPage,
 });
 
@@ -47,7 +72,7 @@ type Errors = Partial<Record<keyof z.infer<typeof schema>, string>>;
 function ExportLandingPage() {
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [submitted, setSubmitted] = useState<ContactMethod | false>(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -69,321 +94,545 @@ function ExportLandingPage() {
     setSubmitting(true);
     const d = parsed.data;
 
-    // Build the WhatsApp message details
-    const text =
-      `*New Export B2B RFQ Enquiry*%0A%0A` +
-      `*Name:* ${d.name}%0A` +
-      `*Company:* ${d.company}%0A` +
-      `*Country:* ${d.country}%0A` +
-      `*Phone:* ${d.phone}%0A` +
-      `*Specs:* ${encodeURIComponent(d.description)}%0A` +
-      `*Quantity:* ${d.quantity}%0A` +
-      `*Timeline:* ${d.timeline}%0A` +
-      `*Preferred Reply:* ${d.contactMethod}%0A` +
-      (selectedFile ? `*Attached Drawing:* ${encodeURIComponent(selectedFile.name)} (will upload in chat)%0A` : "");
+    trackEvent("export_rfq_submit", { country: d.country });
 
-    trackEvent("export_rfq_submit", { company: d.company, country: d.country });
+    const via = sendEnquiry({
+      subject: "New export / B2B RFQ",
+      contactMethod: d.contactMethod,
+      fields: [
+        ["Name", d.name],
+        ["Company", d.company],
+        ["Country", d.country],
+        ["Phone", d.phone],
+        ["Specification", d.description],
+        ["Quantity", d.quantity],
+        ["Timeline", d.timeline],
+        ...(selectedFile
+          ? ([["Drawing", `${selectedFile.name} (attaching in chat)`]] as Array<[string, string]>)
+          : []),
+      ],
+    });
 
-    // Open WhatsApp
-    window.open(`https://wa.me/919125142400?text=${text}`, "_blank", "noopener,noreferrer");
     setSubmitting(false);
-    setSubmitted(true);
+    setSubmitted(via);
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-white overflow-x-hidden font-body">
+    <div className="min-h-screen bg-[color:var(--background)] text-[color:var(--ink)]">
       <SiteHeader />
 
-      {/* Hero Section */}
-      <section className="relative min-h-[90vh] flex items-center pt-24 pb-16 bg-black">
-        <LazyClientCanvas
-          className="absolute inset-0 z-0 opacity-30 pointer-events-none"
-          cameraPosition={[0, 1.5, 4.5]}
-          cameraFov={50}
-        >
-          <LazyWorkshopScene />
-        </LazyClientCanvas>
+      <main>
+        <section className="border-b hairline bg-[color:var(--deep)]">
+          <div className="shell py-12 md:py-16">
+            <nav
+              className="mono flex items-center gap-2 text-[11px] text-[color:var(--ink-muted)]"
+              aria-label="Breadcrumb"
+            >
+              <Link to="/" className="hover:text-[color:var(--ink)]">
+                Home
+              </Link>
+              <span aria-hidden>/</span>
+              <span className="text-[color:var(--ink-soft)]">Export</span>
+            </nav>
 
-        <div className="absolute inset-0 z-[1] bg-gradient-to-b from-black/40 via-transparent to-black" />
-        <div className="absolute inset-0 grid-overlay opacity-25 z-[1]" />
-        <LogoWatermark opacity={0.08} size={700} position="top-right" glow={true} className="z-[1]" />
-
-        <div className="relative z-10 mx-auto w-full max-w-[1400px] px-6 md:px-16 grid lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-7">
-            <div className="flex items-center gap-3 mb-6">
-              <span className="h-px w-10 bg-magenta" />
-              <span className="font-sans-brand text-xs tracking-[0.4em] text-magenta uppercase">
-                Global B2B Solutions
-              </span>
-            </div>
-            <h1 className="font-display text-[9vw] md:text-[5vw] lg:text-[4.5rem] leading-[0.95] text-white">
-              Precision-Engineered Fabrication & <span className="text-gradient-magenta">Export Reliability.</span>
+            <Eyebrow className="mt-7">Export and B2B enquiries</Eyebrow>
+            <h1 className="mt-4 max-w-3xl text-[clamp(2rem,4.5vw,3.4rem)] font-medium leading-[1.02] tracking-[-0.035em]">
+              Custom metal fabrication for export buyers.
             </h1>
-            <p className="mt-6 max-w-xl font-sans-brand text-lg text-metallic">
-              Share your technical specifications and drawings. VEEPEE Engineers delivers export-ready custom metal fabrication and laser cutting with strict QA controls.
+            <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-[color:var(--ink-soft)]">
+              VEEPEE Engineers cuts, fabricates and finishes to your drawings at Maheshpur,
+              Varanasi, then packs the order for export. Send specifications and a drawing to start
+              an RFQ.
             </p>
-            <div className="mt-8 flex flex-wrap gap-4 font-sans-brand">
-              <a
-                href="#rfq-form"
-                className="inline-flex items-center gap-3 px-6 py-3.5 bg-magenta-gradient text-white font-sans-brand uppercase tracking-[0.2em] text-sm rounded-md shadow-magenta hover:shadow-glow transition-all"
-              >
-                Request Export Quotation
-                <ArrowRight className="h-4 w-4" />
+
+            <div className="mt-7 flex flex-wrap gap-3">
+              <a href="#rfq-form" className="btn btn-primary">
+                Request an export quote
+                <ArrowRight className="h-4 w-4" aria-hidden />
               </a>
               <a
                 href="/VEEPEE_Engineers_Capability_Deck.pdf"
                 download="VEEPEE_Engineers_Capability_Deck.pdf"
-                className="inline-flex items-center gap-3 px-6 py-3.5 border border-white/20 text-white font-sans-brand uppercase tracking-[0.2em] text-sm rounded-md hover:bg-white/5 hover:border-magenta transition-all"
+                className="btn btn-secondary"
               >
-                <Download className="h-4 w-4 text-magenta" />
-                Download Capability Deck
+                <Download className="h-4 w-4" aria-hidden />
+                Download the capability deck
               </a>
             </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Why Choose Us */}
-      <section className="py-24 border-t border-white/5 noise">
-        <div className="mx-auto max-w-[1400px] px-6">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="h-px w-10 bg-magenta" />
-            <span className="font-sans-brand text-[10px] tracking-[0.4em] text-magenta uppercase">Benefits</span>
+            <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4 border-t hairline pt-6">
+              {[
+                ["Since 1976", "Working in Varanasi"],
+                ["5 kW", "Fiber laser"],
+                ["3000 × 1500 mm", "Cutting bed"],
+                ["09ABTPJ5945P1ZK", "GSTIN"],
+              ].map(([value, label]) => (
+                <div key={label} className="border-l hairline pl-4">
+                  <dt className="mono text-[15px] text-[color:var(--ink)]">{value}</dt>
+                  <dd className="mt-0.5 text-[12px] text-[color:var(--ink-muted)]">{label}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <h2 className="font-display text-4xl md:text-5xl text-white">Why international buyers choose VEEPEE</h2>
-          
-          <div className="mt-12 grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              {
-                icon: CheckCircle2,
-                title: "Engineering-Led QA",
-                desc: "Strict quality checks at every fabrication step to ensure compliance with drawings and standards."
-              },
-              {
-                icon: Globe,
-                title: "Drawing Interpretation",
-                desc: "Expert engineer review of metric/imperial CAD files and detailed material specification guidance."
-              },
-              {
-                icon: FileText,
-                title: "Export-Ready Packaging",
-                desc: "Structured packing, anti-rust coating application, and containerized handling for secure global transport."
-              },
-              {
-                icon: Building2,
-                title: "Efficient Coordination",
-                desc: "Responsive communications, transparent tracking logs, and reliable project scheduling."
-              }
-            ].map((card, i) => (
-              <div key={i} className="glass p-8 rounded-lg border border-white/10 hover:border-magenta/50 transition-colors">
-                <card.icon className="h-8 w-8 text-magenta mb-5" strokeWidth={1.5} />
-                <h3 className="font-display text-xl text-white tracking-wide mb-2">{card.title}</h3>
-                <p className="text-sm text-metallic leading-relaxed font-body">{card.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Gallery Section */}
-      <section className="py-20 bg-near-black">
-        <div className="mx-auto max-w-[1400px] px-6">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="h-px w-10 bg-magenta" />
-            <span className="font-sans-brand text-[10px] tracking-[0.4em] text-magenta uppercase">Capability Proof</span>
-          </div>
-          <h2 className="font-display text-4xl md:text-5xl text-white mb-10">Maheshpur Plant & Logistics</h2>
-          
-          <div className="grid md:grid-cols-3 gap-6">
-            <div className="rounded-lg overflow-hidden relative aspect-video group">
-              <img src={workshopImg} alt="Veepee workshop floor" className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" />
-              <div className="absolute inset-0 bg-black/40 flex items-end p-4">
-                <p className="text-sm text-white font-sans-brand uppercase tracking-wider">Manufacturing Plant</p>
-              </div>
+        <Section>
+          <div className="grid gap-10 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-16">
+            <div>
+              <Eyebrow>Why buyers work with us</Eyebrow>
+              <h2 className="mt-4 text-[clamp(1.8rem,3.4vw,2.6rem)] font-medium leading-[1.05] tracking-[-0.03em]">
+                Built to the drawing. Packed for the journey.
+              </h2>
+              <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[color:var(--ink-soft)]">
+                Export orders are handled from the same plant as our architectural and industrial
+                work, with drawing review, fabrication and packing in the same workshop.
+              </p>
             </div>
-            <div className="rounded-lg overflow-hidden relative aspect-video group">
-              <img src={productIndustrial} alt="Industrial products" className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" />
-              <div className="absolute inset-0 bg-black/40 flex items-end p-4">
-                <p className="text-sm text-white font-sans-brand uppercase tracking-wider">B2B Heavy Components</p>
-              </div>
-            </div>
-            <div className="rounded-lg overflow-hidden relative aspect-video group">
-              <img src={projectHero} alt="Finished projects" className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" />
-              <div className="absolute inset-0 bg-black/40 flex items-end p-4">
-                <p className="text-sm text-white font-sans-brand uppercase tracking-wider">Shipment Assembly</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* RFQ Form */}
-      <section id="rfq-form" className="py-24 border-t border-white/5 noise">
-        <div className="mx-auto max-w-[800px] px-6">
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-3 mb-4">
-              <span className="h-px w-10 bg-magenta" />
-              <span className="font-sans-brand text-xs tracking-[0.4em] text-magenta uppercase">Submit specs</span>
-              <span className="h-px w-10 bg-magenta" />
+            <dl className="border-t hairline">
+              {[
+                {
+                  title: "Engineering-led QA",
+                  body: "Checks at every fabrication step, against your drawing and the standard you specify.",
+                },
+                {
+                  title: "Drawing interpretation",
+                  body: "We review metric and imperial CAD files, then confirm material and thickness before cutting.",
+                },
+                {
+                  title: "Export-ready packaging",
+                  body: "Structured packing, anti-rust coating and containerized handling.",
+                },
+                {
+                  title: "Coordination",
+                  body: "Responsive communication, tracking logs and a project schedule from enquiry to dispatch.",
+                },
+              ].map((item) => (
+                <div key={item.title} className="border-b hairline py-5">
+                  <dt className="text-[16px] font-medium text-[color:var(--ink)]">{item.title}</dt>
+                  <dd className="mt-1.5 text-[14px] leading-relaxed text-[color:var(--ink-soft)]">
+                    {item.body}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </Section>
+
+        <Section tight className="border-t hairline bg-[color:var(--deep)]">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <Eyebrow>Inside the workshop</Eyebrow>
+              <h2 className="mt-4 text-[clamp(1.8rem,3.4vw,2.6rem)] font-medium leading-[1.05] tracking-[-0.03em]">
+                Cut, fabricated, checked, packed.
+              </h2>
             </div>
-            <h2 className="font-display text-4xl md:text-5xl text-white">Request Export Quote</h2>
-            <p className="mt-3 text-metallic max-w-md mx-auto font-body">
-              Provide your project requirements below. Our engineering department will evaluate and share quote terms.
+            <p className="max-w-sm text-[14px] leading-relaxed text-[color:var(--ink-soft)]">
+              The same plant handles architectural panels and heavier fabricated components.
             </p>
           </div>
 
-          {submitted ? (
-            <div className="glass rounded-lg p-10 text-center border border-magenta/40">
-              <CheckCircle2 className="h-12 w-12 text-magenta mx-auto mb-4" />
-              <h3 className="font-display text-3xl text-white tracking-wide">RFQ Submitted</h3>
-              <p className="mt-3 text-metallic font-body max-w-lg mx-auto">
-                We've compiled your enquiry and opened a WhatsApp session. Please send the message and attach your drawings directly in the chat to complete the RFQ request.
-              </p>
-              <button
-                onClick={() => setSubmitted(false)}
-                className="mt-6 px-6 py-2.5 text-xs font-sans-brand uppercase tracking-[0.25em] border border-white/20 rounded text-metallic hover:text-white hover:border-magenta transition-all"
-              >
-                Submit Another Request
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={onSubmit} className="glass rounded-lg p-8 border border-white/10 grid gap-6 text-left">
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block mb-1.5 font-sans-brand text-xs uppercase tracking-wider text-metallic">Contact Name *</label>
-                  <input
-                    name="name"
-                    type="text"
-                    required
-                    className="w-full bg-near-black border border-white/15 rounded-md px-3 py-3 text-white font-body text-sm focus:border-magenta focus:outline-none"
-                  />
-                  {errors.name && <p className="mt-1 text-xs text-magenta">{errors.name}</p>}
-                </div>
-                <div>
-                  <label className="block mb-1.5 font-sans-brand text-xs uppercase tracking-wider text-metallic">Company Name *</label>
-                  <input
-                    name="company"
-                    type="text"
-                    required
-                    className="w-full bg-near-black border border-white/15 rounded-md px-3 py-3 text-white font-body text-sm focus:border-magenta focus:outline-none"
-                  />
-                  {errors.company && <p className="mt-1 text-xs text-magenta">{errors.company}</p>}
-                </div>
-              </div>
-
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block mb-1.5 font-sans-brand text-xs uppercase tracking-wider text-metallic">Country *</label>
-                  <input
-                    name="country"
-                    type="text"
-                    required
-                    className="w-full bg-near-black border border-white/15 rounded-md px-3 py-3 text-white font-body text-sm focus:border-magenta focus:outline-none"
-                  />
-                  {errors.country && <p className="mt-1 text-xs text-magenta">{errors.country}</p>}
-                </div>
-                <div>
-                  <label className="block mb-1.5 font-sans-brand text-xs uppercase tracking-wider text-metallic">Phone Number *</label>
-                  <input
-                    name="phone"
-                    type="tel"
-                    required
-                    className="w-full bg-near-black border border-white/15 rounded-md px-3 py-3 text-white font-body text-sm focus:border-magenta focus:outline-none"
-                  />
-                  {errors.phone && <p className="mt-1 text-xs text-magenta">{errors.phone}</p>}
-                </div>
-              </div>
-
-              <div>
-                <label className="block mb-1.5 font-sans-brand text-xs uppercase tracking-wider text-metallic">Product & Specifications *</label>
-                <textarea
-                  name="description"
-                  rows={4}
-                  required
-                  placeholder="Material grade, tolerances, finish requirements..."
-                  className="w-full bg-near-black border border-white/15 rounded-md px-3 py-3 text-white font-body text-sm focus:border-magenta focus:outline-none"
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            <figure>
+              <div className="aspect-[4/3] overflow-hidden rounded bg-[color:var(--raised)]">
+                <img
+                  src={workshopImg}
+                  alt="Galvanized rings and cut sections on the workshop floor"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
                 />
-                {errors.description && <p className="mt-1 text-xs text-magenta">{errors.description}</p>}
               </div>
+              <figcaption className="mt-3 border-t hairline pt-3 text-[13px] text-[color:var(--ink-soft)]">
+                Galvanized rings and cut sections on the shop floor.
+              </figcaption>
+            </figure>
 
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block mb-1.5 font-sans-brand text-xs uppercase tracking-wider text-metallic">Estimated Quantity *</label>
-                  <input
-                    name="quantity"
-                    type="text"
-                    required
-                    placeholder="e.g. 500 units, 10 Metric Tons"
-                    className="w-full bg-near-black border border-white/15 rounded-md px-3 py-3 text-white font-body text-sm focus:border-magenta focus:outline-none"
-                  />
-                  {errors.quantity && <p className="mt-1 text-xs text-magenta">{errors.quantity}</p>}
-                </div>
-                <div>
-                  <label className="block mb-1.5 font-sans-brand text-xs uppercase tracking-wider text-metallic">Target Delivery *</label>
-                  <input
-                    name="timeline"
-                    type="text"
-                    required
-                    placeholder="e.g. Under 6 weeks, Oct 2026"
-                    className="w-full bg-near-black border border-white/15 rounded-md px-3 py-3 text-white font-body text-sm focus:border-magenta focus:outline-none"
-                  />
-                  {errors.timeline && <p className="mt-1 text-xs text-magenta">{errors.timeline}</p>}
-                </div>
+            <figure>
+              <div className="aspect-[4/3] overflow-hidden rounded bg-[color:var(--raised)]">
+                <img
+                  src={perforatedPlatform}
+                  alt="A perforated steel platform in the workshop"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
               </div>
+              <figcaption className="mt-3 border-t hairline pt-3 text-[13px] text-[color:var(--ink-soft)]">
+                A perforated steel platform in the workshop.
+              </figcaption>
+            </figure>
 
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block mb-1.5 font-sans-brand text-xs uppercase tracking-wider text-metallic">Preferred Reply Channel *</label>
-                  <select
-                    name="contactMethod"
-                    defaultValue="whatsapp"
-                    className="w-full bg-near-black border border-white/15 rounded-md px-3 py-3 text-white font-body text-sm focus:border-magenta focus:outline-none"
+            <figure>
+              <div className="aspect-[4/3] overflow-hidden rounded bg-[color:var(--raised)]">
+                <img
+                  src={fabricatedFrame}
+                  alt="A welded steel frame standing in the workshop"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <figcaption className="mt-3 border-t hairline pt-3 text-[13px] text-[color:var(--ink-soft)]">
+                A fabricated frame on the shop floor.
+              </figcaption>
+            </figure>
+          </div>
+        </Section>
+
+        <Section id="rfq-form" className="border-t hairline">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-14">
+            <div>
+              <Eyebrow>Request for quotation</Eyebrow>
+              <h2 className="mt-4 text-[clamp(1.8rem,3.4vw,2.6rem)] font-medium leading-[1.05] tracking-[-0.03em]">
+                Request an export quote.
+              </h2>
+              <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[color:var(--ink-soft)]">
+                Provide the specification and target delivery. Our engineering team will review it
+                and share quote terms.
+              </p>
+
+              {submitted ? (
+                <div className="card mt-8 p-8">
+                  <CheckCircle2 className="h-5 w-5 text-[color:var(--accent-ink)]" aria-hidden />
+                  <h3 className="mt-4 text-[20px] font-medium text-[color:var(--ink)]">
+                    RFQ ready to send
+                  </h3>
+                  <p className="mt-2 max-w-lg text-[14px] leading-relaxed text-[color:var(--ink-soft)]">
+                    {submitted === "whatsapp"
+                      ? "WhatsApp has opened with your enquiry. Press send and attach the drawings in the chat."
+                      : "Your email client has opened with the enquiry. Press send and attach the drawings to the message."}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSubmitted(false)}
+                    className="btn btn-secondary btn-sm mt-5"
                   >
-                    <option value="whatsapp">WhatsApp Business Chat</option>
-                    <option value="email">Formal E-mail Reply</option>
-                  </select>
+                    Start another request
+                  </button>
                 </div>
-                <div>
-                  <label className="block mb-1.5 font-sans-brand text-xs uppercase tracking-wider text-metallic">Attach Drawing (Optional)</label>
-                  <div className="relative">
-                    <input
-                      type="file"
-                      onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                    />
-                    <div className="w-full bg-near-black border border-white/15 rounded-md px-3 py-3 text-metallic font-body text-sm flex items-center gap-2 hover:border-white/35 transition-colors">
-                      <Upload className="h-4 w-4 text-magenta" />
-                      <span className="truncate max-w-[200px]">
-                        {selectedFile ? selectedFile.name : "Select CAD/PDF file..."}
-                      </span>
+              ) : (
+                <form onSubmit={onSubmit} className="card mt-8 grid gap-5 p-6 md:p-8">
+                  <p className="mono text-[11px] text-[color:var(--ink-muted)]">
+                    All fields required except the drawing.
+                  </p>
+
+                  <div className="grid gap-5 md:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="export-name"
+                        className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]"
+                      >
+                        Contact name
+                      </label>
+                      <input
+                        id="export-name"
+                        name="name"
+                        type="text"
+                        required
+                        className="field"
+                        aria-invalid={Boolean(errors.name)}
+                        aria-describedby={errors.name ? "export-name-error" : undefined}
+                      />
+                      {errors.name ? (
+                        <p
+                          id="export-name-error"
+                          className="mt-1 text-[12px] text-[color:var(--accent-ink)]"
+                        >
+                          {errors.name}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="export-company"
+                        className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]"
+                      >
+                        Company
+                      </label>
+                      <input
+                        id="export-company"
+                        name="company"
+                        type="text"
+                        required
+                        className="field"
+                        aria-invalid={Boolean(errors.company)}
+                        aria-describedby={errors.company ? "export-company-error" : undefined}
+                      />
+                      {errors.company ? (
+                        <p
+                          id="export-company-error"
+                          className="mt-1 text-[12px] text-[color:var(--accent-ink)]"
+                        >
+                          {errors.company}
+                        </p>
+                      ) : null}
                     </div>
                   </div>
-                  <p className="text-[10px] text-metallic-dark mt-1">Please upload the file in the chat after WhatsApp opens.</p>
-                </div>
+
+                  <div className="grid gap-5 md:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="export-country"
+                        className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]"
+                      >
+                        Country
+                      </label>
+                      <input
+                        id="export-country"
+                        name="country"
+                        type="text"
+                        required
+                        className="field"
+                        aria-invalid={Boolean(errors.country)}
+                        aria-describedby={errors.country ? "export-country-error" : undefined}
+                      />
+                      {errors.country ? (
+                        <p
+                          id="export-country-error"
+                          className="mt-1 text-[12px] text-[color:var(--accent-ink)]"
+                        >
+                          {errors.country}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="export-phone"
+                        className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]"
+                      >
+                        Phone number
+                      </label>
+                      <input
+                        id="export-phone"
+                        name="phone"
+                        type="tel"
+                        inputMode="tel"
+                        required
+                        className="field"
+                        aria-invalid={Boolean(errors.phone)}
+                        aria-describedby={errors.phone ? "export-phone-error" : undefined}
+                      />
+                      {errors.phone ? (
+                        <p
+                          id="export-phone-error"
+                          className="mt-1 text-[12px] text-[color:var(--accent-ink)]"
+                        >
+                          {errors.phone}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="export-description"
+                      className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]"
+                    >
+                      Product and specifications
+                    </label>
+                    <textarea
+                      id="export-description"
+                      name="description"
+                      rows={4}
+                      required
+                      placeholder="Material grade, tolerances, finish requirements..."
+                      className="field"
+                      aria-invalid={Boolean(errors.description)}
+                      aria-describedby={errors.description ? "export-description-error" : undefined}
+                    />
+                    {errors.description ? (
+                      <p
+                        id="export-description-error"
+                        className="mt-1 text-[12px] text-[color:var(--accent-ink)]"
+                      >
+                        {errors.description}
+                      </p>
+                    ) : null}
+                  </div>
+
+                  <div className="grid gap-5 md:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="export-quantity"
+                        className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]"
+                      >
+                        Estimated quantity
+                      </label>
+                      <input
+                        id="export-quantity"
+                        name="quantity"
+                        type="text"
+                        required
+                        placeholder="e.g. 500 units, 10 metric tons"
+                        className="field"
+                        aria-invalid={Boolean(errors.quantity)}
+                        aria-describedby={errors.quantity ? "export-quantity-error" : undefined}
+                      />
+                      {errors.quantity ? (
+                        <p
+                          id="export-quantity-error"
+                          className="mt-1 text-[12px] text-[color:var(--accent-ink)]"
+                        >
+                          {errors.quantity}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="export-timeline"
+                        className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]"
+                      >
+                        Target delivery
+                      </label>
+                      <input
+                        id="export-timeline"
+                        name="timeline"
+                        type="text"
+                        required
+                        placeholder="e.g. under 6 weeks, October 2026"
+                        className="field"
+                        aria-invalid={Boolean(errors.timeline)}
+                        aria-describedby={errors.timeline ? "export-timeline-error" : undefined}
+                      />
+                      {errors.timeline ? (
+                        <p
+                          id="export-timeline-error"
+                          className="mt-1 text-[12px] text-[color:var(--accent-ink)]"
+                        >
+                          {errors.timeline}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <div className="grid gap-5 md:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="export-contact-method"
+                        className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]"
+                      >
+                        Preferred reply channel
+                      </label>
+                      <select
+                        id="export-contact-method"
+                        name="contactMethod"
+                        defaultValue="whatsapp"
+                        className="field"
+                      >
+                        <option value="whatsapp">WhatsApp business chat</option>
+                        <option value="email">Email reply</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="export-drawing"
+                        className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]"
+                      >
+                        Drawing or specification{" "}
+                        <span className="text-[color:var(--ink-muted)]">(optional)</span>
+                      </label>
+                      <input
+                        id="export-drawing"
+                        type="file"
+                        onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+                        className="field h-auto py-2.5 text-[13px] file:mr-3 file:rounded-md file:border-0 file:bg-[color:var(--raised)] file:px-3 file:py-1.5 file:text-[12px] file:text-[color:var(--ink)]"
+                      />
+                      <p className="mt-1.5 text-[12px] leading-relaxed text-[color:var(--ink-muted)]">
+                        CAD or PDF. Attach the file in WhatsApp or email after it opens.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-3 border-t hairline pt-5 sm:flex-row sm:items-center">
+                    <button type="submit" disabled={submitting} className="btn btn-primary">
+                      {submitting ? "Opening…" : "Submit export RFQ"}
+                    </button>
+                    <p className="text-[12px] leading-relaxed text-[color:var(--ink-muted)]">
+                      This opens WhatsApp or your email client with the details filled in. Nothing
+                      is sent until you press send.
+                    </p>
+                  </div>
+                </form>
+              )}
+            </div>
+
+            <aside className="space-y-8">
+              <div className="border-t hairline pt-5">
+                <h3 className="text-[13px] font-medium text-[color:var(--ink)]">What to send</h3>
+                <ol className="mt-4 space-y-3">
+                  {[
+                    "A drawing or CAD file — DXF, DWG, STEP or PDF.",
+                    "Material, thickness and finish.",
+                    "Quantity and unit — pieces, metres or tonnes.",
+                    "Target delivery date.",
+                    "Destination country.",
+                  ].map((item, index) => (
+                    <li
+                      key={item}
+                      className="grid grid-cols-[28px_1fr] gap-2 border-t hairline pt-3"
+                    >
+                      <span className="mono text-[11px] text-[color:var(--ink-muted)]">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="text-[13px] leading-relaxed text-[color:var(--ink-soft)]">
+                        {item}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
               </div>
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="mt-4 w-full inline-flex items-center justify-center gap-3 px-7 py-4 bg-magenta-gradient text-white font-sans-brand uppercase tracking-[0.2em] text-sm rounded-md shadow-magenta hover:shadow-glow transition-all"
-              >
-                {submitting ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <>
-                    <Send className="h-4 w-4" />
-                    Submit RFQ & Open WhatsApp
-                  </>
-                )}
-              </button>
-            </form>
-          )}
+              <div className="border-t hairline pt-5">
+                <h3 className="text-[13px] font-medium text-[color:var(--ink)]">
+                  Export enquiries
+                </h3>
+                <dl className="mt-4 space-y-4">
+                  <div>
+                    <dt className="mono text-[10px] text-[color:var(--ink-muted)]">
+                      Phone and WhatsApp
+                    </dt>
+                    <dd className="mt-0.5 text-[13px]">
+                      <a
+                        href="tel:+919125142400"
+                        className="text-[color:var(--ink-soft)] hover:text-[color:var(--ink)]"
+                      >
+                        +91 91251 42400
+                      </a>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="mono text-[10px] text-[color:var(--ink-muted)]">Email</dt>
+                    <dd className="mt-0.5 text-[13px]">
+                      <a
+                        href="mailto:veepeeengr@gmail.com"
+                        className="text-[color:var(--ink-soft)] hover:text-[color:var(--ink)]"
+                      >
+                        veepeeengr@gmail.com
+                      </a>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="mono text-[10px] text-[color:var(--ink-muted)]">Workshop</dt>
+                    <dd className="mt-0.5 text-[13px] leading-relaxed text-[color:var(--ink-soft)]">
+                      225/1 Maheshpur Industrial Estate, Varanasi 221106
+                    </dd>
+                  </div>
+                </dl>
+              </div>
 
-          <p className="mt-8 text-center text-xs text-metallic-dark uppercase tracking-widest font-sans-brand">
-            Trusted engineering and fabrication partner for architectural, industrial and custom metal requirements.
-          </p>
-        </div>
-      </section>
+              <p className="border-t hairline pt-5 text-[12px] leading-relaxed text-[color:var(--ink-muted)]">
+                Fabrication for architectural, industrial and custom metal requirements, from
+                Varanasi since 1976.
+              </p>
+            </aside>
+          </div>
+        </Section>
+      </main>
 
       <SiteFooter />
       <WhatsAppFloat />

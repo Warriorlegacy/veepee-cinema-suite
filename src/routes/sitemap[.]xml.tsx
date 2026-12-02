@@ -22,6 +22,8 @@ export const Route = createFileRoute("/sitemap.xml")({
           { loc: `${BASE}/facilities`, priority: "0.9", changefreq: "monthly" },
           { loc: `${BASE}/architects`, priority: "0.8", changefreq: "monthly" },
           { loc: `${BASE}/procurement`, priority: "0.8", changefreq: "monthly" },
+          { loc: `${BASE}/export`, priority: "0.8", changefreq: "monthly" },
+          { loc: `${BASE}/privacy`, priority: "0.3", changefreq: "yearly" },
           // Category-scoped catalogue deep links — one URL per sub-catalogue
           // so search engines can index each product bucket independently.
           ...visibleCategories.map((c) => ({

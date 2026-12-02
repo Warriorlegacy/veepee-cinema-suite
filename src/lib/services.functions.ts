@@ -58,7 +58,50 @@ async function requireUnlocked() {
   }
 }
 
+const hasSupabase = () =>
+  Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY);
+
+/**
+ * Static service list used when Supabase credentials are not configured.
+ * The deployed marketing site must render without server secrets; the admin
+ * panel still writes to Supabase when the environment is present.
+ */
+const LOCAL_SERVICES: Service[] = [
+  { id: "5300a1c0-ad1d-4b15-89b5-1f847d2922d8", name: "Laser Cutting", description: "Fiber laser precision on MS, SS and GI, up to 25 mm.", icon: "Zap", image_url: null, sort_order: 10 },
+  { id: "b86b9ae1-2a73-4aa2-bbb8-bceb6abd5661", name: "CNC Fabrication", description: "Tight-tolerance machined parts, fixtures and assemblies.", icon: "Cog", image_url: null, sort_order: 20 },
+  { id: "344202eb-a66d-49de-b082-41198736eba5", name: "Engineering Components", description: "Custom industrial assemblies made against the drawing.", icon: "Wrench", image_url: null, sort_order: 30 },
+  { id: "f1f4cf46-0dd1-4e75-928d-e05347ad98d6", name: "Gates & Railings", description: "Architectural-grade gates, grilles and railings.", icon: "Building2", image_url: null, sort_order: 40 },
+  { id: "3d525269-6ee0-448c-963a-7c731854bb62", name: "Architectural Metal", description: "Jaali, facades and laser-cut signage panels.", icon: "Sparkles", image_url: null, sort_order: 50 },
+  { id: "65ac2c65-492f-4e8b-8a97-525abb49baf4", name: "Industrial Manufacturing", description: "Volume production held to the approved sample.", icon: "Factory", image_url: null, sort_order: 60 },
+  { id: "5b4ce05b-4ed8-4f8b-a20e-1479ef0631e6", name: "Hot Dip Galvanized", description: "Corrosion-proof finishing for outdoor steelwork.", icon: "Shield", image_url: null, sort_order: 70 },
+  { id: "ec5ac136-c055-4cea-ae77-344f310f4405", name: "Tubewell Fittings", description: "Heavy-duty fittings for water infrastructure.", icon: "Droplets", image_url: null, sort_order: 80 },
+  { id: "900e626e-7e2e-4353-a716-2c31298091a4", name: "Powder Coating", description: "Durable electrostatic finish in any RAL colour.", icon: "Sparkles", image_url: null, sort_order: 90 },
+  { id: "28eb02f4-6388-4b01-b649-234cdfbcc5c2", name: "Plate Bending", description: "Heavy-plate forming on the hydraulic press brake.", icon: "Hammer", image_url: null, sort_order: 100 },
+  { id: "d89a6998-dc01-4b8d-893b-acf5571d3214", name: "Pipe Rolling", description: "Precision three-roll bending for pipes and sections.", icon: "Cog", image_url: null, sort_order: 110 },
+  {
+    id: "7a00f135-e63d-4c38-89c5-842211bbcc01",
+    name: "Self-Designing Facades",
+    description:
+      "Metal mesh and lace fencing that carries a traditional pattern into a modern facade, for residential, commercial and security work.",
+    icon: "Building2",
+    image_url: "/catalogue/self-designing-facades/facade-sample.png",
+    sort_order: 120,
+  },
+  {
+    id: "e0d37651-789a-41f2-ba2c-29a3a1f9ee01",
+    name: "Customized Metal Furniture",
+    description:
+      "Dining tables, study desks, coffee tables and shelving in metal and wood, made to the room's dimensions.",
+    icon: "Armchair",
+    image_url: "/catalogue/metal-furniture/furniture-1.png",
+    sort_order: 130,
+  },
+];
+
 function serverSupabase() {
+  if (!hasSupabase()) {
+    throw new Error("Supabase is not configured");
+  }
   return createClient<Database>(
     process.env.SUPABASE_URL!,
     process.env.SUPABASE_PUBLISHABLE_KEY!,
@@ -89,6 +132,7 @@ const SERVICE_BANNER_MAP: Record<string, string> = {
 /* ─────────── Public: list services ─────────── */
 export const listServices = createServerFn({ method: "GET" }).handler(
   async (): Promise<Service[]> => {
+    if (!hasSupabase()) return LOCAL_SERVICES;
     const supabase = serverSupabase();
     const { data, error } = await supabase
       .from("services")
@@ -133,6 +177,10 @@ export const listServices = createServerFn({ method: "GET" }).handler(
 export const getServiceDetail = createServerFn({ method: "GET" })
   .inputValidator((data: { id: string }) => data)
   .handler(async ({ data }): Promise<{ service: Service; images: ServiceImageRow[] } | null> => {
+    if (!hasSupabase()) {
+      const local = LOCAL_SERVICES.find((s) => s.id === data.id);
+      return local ? { service: local, images: [] } : null;
+    }
     const supabase = serverSupabase();
     const { data: rawSvc, error } = await supabase
       .from("services")

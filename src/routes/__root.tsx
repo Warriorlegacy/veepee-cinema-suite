@@ -10,27 +10,28 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import logo from "../assets/veepee-logo.png.asset.json";
-import { CursorFollower } from "@/components/ui/cursor-follower";
 import { ThemeProvider } from "@/lib/theme-context";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { trackPageView } from "../lib/analytics";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+    <div className="grid min-h-screen place-items-center bg-[color:var(--background)] px-6">
+      <div className="max-w-md">
+        <p className="mono text-[11px] text-[color:var(--ink-muted)]">404</p>
+        <h1 className="mt-2 text-[clamp(1.7rem,4vw,2.4rem)] font-medium leading-tight tracking-[-0.03em] text-[color:var(--ink)]">
+          That page isn't here
+        </h1>
+        <p className="mt-3 text-[14px] leading-relaxed text-[color:var(--ink-soft)]">
+          The link may be old, or the page may have moved. The catalogue and project
+          pages are the quickest way back to the work.
         </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
+        <div className="mt-6 flex flex-wrap gap-2">
+          <Link to="/" className="btn btn-primary">
             Go home
+          </Link>
+          <Link to="/catalogue" className="btn btn-secondary">
+            Browse catalogue
           </Link>
         </div>
       </div>
@@ -46,28 +47,33 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+    <div className="grid min-h-screen place-items-center bg-[color:var(--background)] px-6">
+      <div className="max-w-md">
+        <p className="mono text-[11px] text-[color:var(--ink-muted)]">Error</p>
+        <h1 className="mt-2 text-[clamp(1.5rem,3.5vw,2.1rem)] font-medium leading-tight tracking-[-0.03em] text-[color:var(--ink)]">
           This page didn't load
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+        <p className="mt-3 text-[14px] leading-relaxed text-[color:var(--ink-soft)]">
+          Something failed on our side. Try again, or call the workshop on{" "}
+          <a
+            href="tel:+919125142400"
+            className="text-[color:var(--accent-ink)] underline underline-offset-2"
+          >
+            +91 91251 42400
+          </a>
+          .
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+        <div className="mt-6 flex flex-wrap gap-2">
           <button
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="btn btn-primary"
           >
             Try again
           </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
+          <a href="/" className="btn btn-secondary">
             Go home
           </a>
         </div>
@@ -81,12 +87,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#0A0A0A" },
+      { name: "theme-color", content: "#0d0d0c" },
       { title: "Metal Fabrication & Laser Cutting in Varanasi | VEEPEE Engineers" },
       {
         name: "description",
         content:
-          "VEEPEE Engineers — #1 metal fabricator in Varanasi since 1976. Fiber laser cutting, CNC fabrication, custom steel gates, jaali screens, railings & architectural metalwork. Get a free quote: +91-9125142400.",
+          "Metal fabrication and fiber laser cutting in Varanasi since 1976. CNC fabrication, steel gates, jaali screens, railings and architectural metalwork for architects, procurement teams and industrial buyers.",
       },
       { name: "author", content: "VEEPEE Engineers" },
       {
@@ -154,12 +160,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         property: "og:description",
         content:
-          "VEEPEE Engineers — #1 metal fabricator in Varanasi since 1976. Fiber laser cutting, CNC fabrication, custom steel gates, jaali screens, railings & architectural metalwork. Get a free quote: +91-9125142400.",
+          "Metal fabrication and fiber laser cutting in Varanasi since 1976. CNC fabrication, steel gates, jaali screens, railings and architectural metalwork.",
       },
+      { property: "og:image", content: "https://veepeeengr.com/og-cover.jpg" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
       {
-        property: "og:image",
-        content:
-          "https://storage.googleapis.com/gpt-engineer-file-uploads/z9pHpNWd9MUTo6M3fEIu8Itwhu83/social-images/social-1780585178191-ChatGPT_Image_Jun_4,_2026,_05_07_05_PM.webp",
+        property: "og:image:alt",
+        content: "A fiber laser cutting steel at the VEEPEE Engineers workshop in Varanasi",
       },
       { property: "og:url", content: "https://veepeeengr.com" },
       // Twitter
@@ -171,12 +179,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "twitter:description",
         content:
-          "VEEPEE Engineers — #1 metal fabricator in Varanasi since 1976. Fiber laser cutting, CNC fabrication, custom steel gates, jaali screens, railings & architectural metalwork. Get a free quote: +91-9125142400.",
+          "Metal fabrication and fiber laser cutting in Varanasi since 1976. CNC fabrication, steel gates, jaali screens, railings and architectural metalwork.",
       },
       {
         name: "twitter:image",
-        content:
-          "https://storage.googleapis.com/gpt-engineer-file-uploads/z9pHpNWd9MUTo6M3fEIu8Itwhu83/social-images/social-1780585178191-ChatGPT_Image_Jun_4,_2026,_05_07_05_PM.webp",
+        content: "https://veepeeengr.com/og-cover.jpg",
       },
       // Robots
       {
@@ -204,13 +211,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", type: "image/png", href: "/__l5e/assets-v1/904ec24b-fad7-4552-b9f2-2e9f5305cd50/veepee-logo.png" },
-      { rel: "apple-touch-icon", href: logo.url },
+      { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap",
       },
     ],
     scripts: [
@@ -225,14 +231,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           url: "https://veepeeengr.com",
           logo: {
             "@type": "ImageObject",
-            url: logo.url,
+            url: "https://veepeeengr.com/og-cover.jpg",
           },
-          image:
-            "https://storage.googleapis.com/gpt-engineer-file-uploads/z9pHpNWd9MUTo6M3fEIu8Itwhu83/social-images/social-1780585178191-ChatGPT_Image_Jun_4,_2026,_05_07_05_PM.webp",
+          image: "https://veepeeengr.com/og-cover.jpg",
           description:
-            "VEEPEE Engineers is a trusted metal fabrication and laser cutting company in Varanasi, Uttar Pradesh, India. Established in 1976, we offer fiber laser cutting, CNC fabrication, custom steel gates, jaali screens, railings, hot-dip galvanizing, and architectural metalwork across Eastern India.",
+            "VEEPEE Engineers is a metal fabrication and laser cutting company in Varanasi, Uttar Pradesh, India. Established in 1976, the workshop offers fiber laser cutting, CNC fabrication, custom steel gates, jaali screens, railings, hot-dip galvanizing, and architectural metalwork across Eastern India.",
           foundingDate: "1976",
-          slogan: "Precision · Performance · Progress",
+          slogan: "Cut, bent, welded and finished in Varanasi since 1976.",
           address: {
             "@type": "PostalAddress",
             streetAddress: "225/1 Maheshpur Industrial Estate",
@@ -339,7 +344,6 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <CursorFollower />
         {children}
         <Scripts />
       </body>

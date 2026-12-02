@@ -42,14 +42,14 @@ function AdminPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#0A0A0A] text-white flex items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-magenta" />
+      <div className="min-h-screen bg-[color:var(--background)] text-[color:var(--ink)] flex items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-[color:var(--accent-ink)]" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-white">
+    <div className="min-h-screen bg-[color:var(--background)] text-[color:var(--ink)]">
       {gate?.unlocked ? <AdminDashboard /> : <UnlockGate />}
     </div>
   );
@@ -82,13 +82,13 @@ function UnlockGate() {
     <div className="min-h-screen flex items-center justify-center px-4">
       <form
         onSubmit={onSubmit}
-        className="w-full max-w-md glass rounded-lg p-8 border border-white/10"
+        className="w-full max-w-sm card p-6"
       >
         <div className="flex items-center gap-3 mb-6">
-          <Lock className="h-5 w-5 text-magenta" />
-          <h1 className="font-display text-2xl tracking-wide">Admin Access</h1>
+          <Lock className="h-5 w-5 text-[color:var(--accent-ink)]" />
+          <h1 className="text-xl font-medium">Admin Access</h1>
         </div>
-        <label className="block text-xs uppercase tracking-[0.2em] text-metallic mb-2">
+        <label className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]">
           Password
         </label>
         <input
@@ -96,15 +96,15 @@ function UnlockGate() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           autoFocus
-          className="w-full bg-black/40 border border-white/10 rounded-md px-4 py-3 text-white focus:border-magenta focus:outline-none"
+          className="field"
         />
         {error && (
-          <p className="mt-3 text-sm text-red-400">Incorrect password.</p>
+          <p className="mt-3 text-sm text-[color:var(--destructive)]">Incorrect password.</p>
         )}
         <button
           type="submit"
           disabled={busy || !password}
-          className="mt-6 w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-magenta-gradient text-white font-sans-brand uppercase tracking-[0.2em] text-sm rounded-md hover:shadow-magenta transition-all disabled:opacity-50"
+          className="btn btn-primary mt-6 w-full disabled:opacity-50"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Unlock"}
         </button>
@@ -186,21 +186,21 @@ function AdminDashboard() {
     <div className="mx-auto max-w-[1400px] px-6 py-16">
       <div className="flex items-center justify-between mb-10">
         <div>
-          <p className="font-sans-brand text-[10px] tracking-[0.4em] text-magenta uppercase">
+          <p className="mono text-[11px] text-[color:var(--ink-muted)]">
             VEEPEE · Admin
           </p>
-          <h1 className="font-display text-4xl md:text-5xl mt-2">Services</h1>
+          <h1 className="text-3xl font-medium tracking-[-0.02em] mt-2">Services</h1>
         </div>
         <div className="flex items-center gap-3">
           <a
             href="/"
-            className="font-sans-brand text-xs uppercase tracking-[0.2em] text-metallic hover:text-white"
+            className="mono text-[12px] text-[color:var(--ink-muted)] hover:text-[color:var(--ink)]"
           >
             View site
           </a>
           <button
             onClick={onLock}
-            className="inline-flex items-center gap-2 px-4 py-2 border border-white/10 rounded-md text-sm text-metallic hover:text-white hover:border-magenta transition-colors"
+            className="btn btn-secondary btn-sm"
           >
             <LogOut className="h-4 w-4" /> Lock
           </button>
@@ -211,11 +211,11 @@ function AdminDashboard() {
         {/* Add form */}
         <form
           onSubmit={onSubmit}
-          className="glass rounded-lg p-6 border border-white/10 h-fit sticky top-24"
+          className="card p-6 h-fit sticky top-24"
         >
-          <h2 className="font-display text-2xl mb-5">Add a service</h2>
+          <h2 className="text-xl font-medium mb-5">Add a service</h2>
 
-          <label className="block text-xs uppercase tracking-[0.2em] text-metallic mb-2">
+          <label className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]">
             Name
           </label>
           <input
@@ -223,10 +223,10 @@ function AdminDashboard() {
             maxLength={120}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full bg-black/40 border border-white/10 rounded-md px-3 py-2 text-white focus:border-magenta focus:outline-none mb-4"
+            className="field mb-4"
           />
 
-          <label className="block text-xs uppercase tracking-[0.2em] text-metallic mb-2">
+          <label className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]">
             Description
           </label>
           <textarea
@@ -235,30 +235,30 @@ function AdminDashboard() {
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full bg-black/40 border border-white/10 rounded-md px-3 py-2 text-white focus:border-magenta focus:outline-none mb-4 resize-none"
+            className="field mb-4 resize-none"
           />
 
-          <label className="block text-xs uppercase tracking-[0.2em] text-metallic mb-2">
+          <label className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]">
             Icon
           </label>
           <select
             value={icon}
             onChange={(e) => setIcon(e.target.value)}
-            className="w-full bg-black/40 border border-white/10 rounded-md px-3 py-2 text-white focus:border-magenta focus:outline-none mb-4"
+            className="field mb-4"
           >
             {ICON_NAMES.map((n) => (
-              <option key={n} value={n} className="bg-[#0A0A0A]">
+              <option key={n} value={n} className="bg-[color:var(--card)]">
                 {n}
               </option>
             ))}
           </select>
 
-          <label className="block text-xs uppercase tracking-[0.2em] text-metallic mb-2">
+          <label className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]">
             Sample image
           </label>
-          <label className="flex items-center gap-2 px-3 py-2 border border-dashed border-white/20 rounded-md cursor-pointer hover:border-magenta transition-colors mb-2">
-            <Upload className="h-4 w-4 text-magenta" />
-            <span className="text-sm text-metallic truncate">
+          <label className="flex items-center gap-2 px-3 py-2 border border-dashed border-[color:var(--border)] rounded-md cursor-pointer hover:border-magenta transition-colors mb-2">
+            <Upload className="h-4 w-4 text-[color:var(--accent-ink)]" />
+            <span className="text-sm text-[color:var(--ink-soft)] truncate">
               {file ? file.name : "Choose an image (JPG/PNG/WebP, ≤5 MB)"}
             </span>
             <input
@@ -272,19 +272,19 @@ function AdminDashboard() {
             <img
               src={preview}
               alt="Preview"
-              className="mb-2 h-32 w-full object-cover rounded-md border border-white/10"
+              className="mb-2 h-32 w-full object-cover rounded-md border hairline"
             />
           )}
-          {fileErr && <p className="mb-2 text-xs text-red-400">{fileErr}</p>}
+          {fileErr && <p className="mb-2 text-xs text-[color:var(--destructive)]">{fileErr}</p>}
 
           {msg && (
-            <p className="text-sm text-metallic mb-3">{msg}</p>
+            <p className="text-sm text-[color:var(--ink-soft)] mb-3">{msg}</p>
           )}
 
           <button
             type="submit"
             disabled={busy}
-            className="mt-3 w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-magenta-gradient text-white font-sans-brand uppercase tracking-[0.2em] text-sm rounded-md hover:shadow-magenta transition-all disabled:opacity-50"
+            className="btn btn-primary mt-3 w-full disabled:opacity-50"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Add Service"}
           </button>
@@ -297,10 +297,10 @@ function AdminDashboard() {
             return (
               <div
                 key={s.id}
-                className="glass rounded-lg border border-white/10 overflow-hidden"
+                className="card overflow-hidden"
               >
                 <div className="grid grid-cols-1 md:grid-cols-[220px,1fr]">
-                  <div className="aspect-[4/3] md:aspect-auto overflow-hidden bg-black/40">
+                  <div className="aspect-[4/3] md:aspect-auto overflow-hidden bg-[color:var(--raised)]">
                     <ServiceImage
                       src={s.image_url}
                       alt={s.name}
@@ -312,10 +312,10 @@ function AdminDashboard() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <Icon className="h-4 w-4 text-magenta" />
-                          <h3 className="font-display text-xl truncate">{s.name}</h3>
+                          <Icon className="h-4 w-4 text-[color:var(--accent-ink)]" />
+                          <h3 className="text-[15px] font-medium truncate">{s.name}</h3>
                         </div>
-                        <p className="mt-1 text-sm text-metallic line-clamp-2">
+                        <p className="mt-1 text-sm text-[color:var(--ink-soft)] line-clamp-2">
                           {s.description}
                         </p>
                       </div>
@@ -323,7 +323,7 @@ function AdminDashboard() {
                         onClick={() => {
                           if (confirm(`Delete "${s.name}"?`)) delMut.mutate(s.id);
                         }}
-                        className="shrink-0 p-2 rounded-md border border-white/10 text-metallic hover:text-red-400 hover:border-red-400/40 transition-colors"
+                        className="shrink-0 p-2 rounded-md border hairline text-[color:var(--ink-soft)] hover:text-[color:var(--destructive)] hover:border-red-400/40 transition-colors"
                         aria-label="Delete service"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -410,12 +410,12 @@ function GalleryManager({ serviceId, serviceName }: { serviceId: string; service
   }
 
   return (
-    <div className="mt-4 border-t border-white/10 pt-4">
+    <div className="mt-4 border-t hairline pt-4">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-metallic hover:text-white transition-colors"
+        className="mono inline-flex items-center gap-2 text-[11px] text-[color:var(--ink-muted)] hover:text-[color:var(--ink)]"
       >
-        <Images className="h-4 w-4 text-magenta" />
+        <Images className="h-4 w-4 text-[color:var(--accent-ink)]" />
         {open ? "Hide" : "Manage"} gallery ({images.length})
       </button>
 
@@ -424,8 +424,8 @@ function GalleryManager({ serviceId, serviceName }: { serviceId: string; service
           {images.length > 0 && (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
               {images.map((img) => (
-                <div key={img.id} className="relative rounded-md overflow-hidden border border-white/10 group">
-                  <div className="aspect-[4/3] bg-black/40">
+                <div key={img.id} className="relative rounded-md overflow-hidden border hairline group">
+                  <div className="aspect-[4/3] bg-[color:var(--raised)]">
                     <ServiceImage
                       src={img.url}
                       alt={img.caption ?? serviceName}
@@ -435,13 +435,13 @@ function GalleryManager({ serviceId, serviceName }: { serviceId: string; service
                     />
                   </div>
                   {img.caption && (
-                    <p className="p-2 text-[11px] text-metallic line-clamp-2">{img.caption}</p>
+                    <p className="p-2 text-[11px] text-[color:var(--ink-soft)] line-clamp-2">{img.caption}</p>
                   )}
                   <button
                     onClick={() => {
                       if (confirm("Delete this image?")) delMut.mutate(img.id);
                     }}
-                    className="absolute top-1 right-1 p-1 rounded bg-black/70 text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="absolute top-1 right-1 p-1 rounded bg-black/70 text-[color:var(--ink)] opacity-0 group-hover:opacity-100 transition-opacity"
                     aria-label="Delete image"
                   >
                     <X className="h-3 w-3" />
@@ -453,9 +453,9 @@ function GalleryManager({ serviceId, serviceName }: { serviceId: string; service
 
           <form onSubmit={onAdd} className="flex flex-col gap-2">
             <div className="flex flex-col sm:flex-row gap-2 items-stretch">
-              <label className="flex-1 flex items-center gap-2 px-3 py-2 border border-dashed border-white/20 rounded-md cursor-pointer hover:border-magenta transition-colors">
-                <Upload className="h-4 w-4 text-magenta" />
-                <span className="text-sm text-metallic truncate">
+              <label className="flex-1 flex items-center gap-2 px-3 py-2 border border-dashed border-[color:var(--border)] rounded-md cursor-pointer hover:border-magenta transition-colors">
+                <Upload className="h-4 w-4 text-[color:var(--accent-ink)]" />
+                <span className="text-sm text-[color:var(--ink-soft)] truncate">
                   {file ? file.name : "Add image (JPG/PNG/WebP, ≤5 MB)"}
                 </span>
                 <input
@@ -470,12 +470,12 @@ function GalleryManager({ serviceId, serviceName }: { serviceId: string; service
                 onChange={(e) => setCaption(e.target.value)}
                 placeholder="Caption (optional)"
                 maxLength={160}
-                className="flex-1 bg-black/40 border border-white/10 rounded-md px-3 py-2 text-sm text-white focus:border-magenta focus:outline-none"
+                className="field flex-1"
               />
               <button
                 type="submit"
                 disabled={!file || busy}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-magenta-gradient text-white uppercase tracking-[0.2em] text-xs rounded-md disabled:opacity-50"
+                className="btn btn-primary btn-sm disabled:opacity-50"
               >
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Plus className="h-3 w-3" /> Upload</>}
               </button>
@@ -484,11 +484,11 @@ function GalleryManager({ serviceId, serviceName }: { serviceId: string; service
               <img
                 src={preview}
                 alt="Preview"
-                className="h-24 w-32 object-cover rounded-md border border-white/10"
+                className="h-24 w-32 object-cover rounded-md border hairline"
               />
             )}
           </form>
-          {err && <p className="text-xs text-red-400">{err}</p>}
+          {err && <p className="text-xs text-[color:var(--destructive)]">{err}</p>}
         </div>
       )}
     </div>

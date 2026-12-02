@@ -19,13 +19,13 @@ const schema = z.object({
 type Errors = Partial<Record<keyof z.infer<typeof schema>, string>>;
 
 const SERVICES = [
-  "Laser Cutting",
-  "CNC Fabrication",
-  "Gates & Railings",
-  "Architectural Metal / Jaali",
-  "Industrial Manufacturing",
-  "Hot Dip Galvanizing",
-  "Tubewell Fittings",
+  "Laser cutting",
+  "CNC fabrication",
+  "Gates and railings",
+  "Architectural metal / jaali",
+  "Industrial manufacturing",
+  "Hot-dip galvanizing",
+  "Tubewell fittings",
   "Other",
 ];
 
@@ -33,136 +33,193 @@ const WHATSAPP_NUMBER = "919125142400";
 
 export function ContactForm() {
   const [errors, setErrors] = useState<Errors>({});
-  const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
 
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    const raw = Object.fromEntries(fd.entries());
+  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const raw = Object.fromEntries(form.entries());
     const parsed = schema.safeParse(raw);
+
     if (!parsed.success) {
       const next: Errors = {};
       for (const issue of parsed.error.issues) {
-        const k = issue.path[0] as keyof Errors;
-        if (!next[k]) next[k] = issue.message;
+        const key = issue.path[0] as keyof Errors;
+        if (!next[key]) next[key] = issue.message;
       }
       setErrors(next);
       return;
     }
+
     setErrors({});
-    setSubmitting(true);
-
+    setSending(true);
     const d = parsed.data;
+
     const text =
-      `New enquiry from ${d.name}%0A` +
-      `Phone: ${d.phone}%0A` +
-      (d.email ? `Email: ${d.email}%0A` : "") +
-      `Service: ${d.service}%0A%0A` +
-      encodeURIComponent(d.message);
+      `*New enquiry — VEEPEE Engineers*%0A` +
+      `*Name:* ${encodeURIComponent(d.name)}%0A` +
+      `*Phone:* ${encodeURIComponent(d.phone)}%0A` +
+      (d.email ? `*Email:* ${encodeURIComponent(d.email)}%0A` : "") +
+      `*Service:* ${encodeURIComponent(d.service)}%0A` +
+      `*Details:* ${encodeURIComponent(d.message)}`;
 
-    trackEvent("contact_submit", { service: d.service });
-
-    // Open WhatsApp pre-filled with the enquiry.
+    trackEvent("contact_form_submit", { service: d.service });
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank", "noopener,noreferrer");
-
-    setSubmitting(false);
-    setSubmitted(true);
-    (e.currentTarget as HTMLFormElement).reset();
+    setSending(false);
+    setSent(true);
   }
 
-  if (submitted) {
+  if (sent) {
     return (
-      <div className="glass rounded-lg p-10 text-center">
-        <CheckCircle2 className="h-10 w-10 text-magenta mx-auto" />
-        <h3 className="mt-4 font-display text-3xl text-white tracking-wide">Enquiry sent</h3>
-        <p className="mt-3 text-metallic font-body">
-          We've opened WhatsApp with your details. Our team responds within 24 hours.
+      <div className="flex flex-col items-start gap-3 py-6">
+        <CheckCircle2 className="h-5 w-5 text-[color:var(--accent-ink)]" aria-hidden />
+        <h3 className="text-[16px] font-medium text-[color:var(--ink)]">Enquiry prepared</h3>
+        <p className="max-w-sm text-[14px] leading-relaxed text-[color:var(--ink-soft)]">
+          WhatsApp should have opened with your details filled in. If it did not, send the
+          drawing directly to{" "}
+          <a
+            href={`https://wa.me/${WHATSAPP_NUMBER}`}
+            className="text-[color:var(--accent-ink)] underline underline-offset-2"
+          >
+            +91 91251 42400
+          </a>
+          .
         </p>
         <button
-          onClick={() => setSubmitted(false)}
-          className="mt-6 px-5 py-2 text-xs font-sans-brand uppercase tracking-[0.25em] border border-white/20 rounded text-metallic hover:text-white hover:border-magenta"
+          type="button"
+          onClick={() => setSent(false)}
+          className="mono mt-2 text-[12px] text-[color:var(--ink-muted)] underline underline-offset-2 hover:text-[color:var(--ink)]"
         >
-          Send another
+          Send another enquiry
         </button>
       </div>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="glass rounded-lg p-6 md:p-8 text-left grid gap-4">
-      <div className="grid md:grid-cols-2 gap-4">
-        <Field label="Name" name="name" error={errors.name} required />
-        <Field label="Phone" name="phone" type="tel" error={errors.phone} required />
-      </div>
-      <div className="grid md:grid-cols-2 gap-4">
-        <Field label="Email (optional)" name="email" type="email" error={errors.email} />
-        <div>
-          <Label>Service *</Label>
-          <select
-            name="service"
-            defaultValue=""
-            className="w-full bg-near-black border border-white/15 rounded-md px-3 py-3 text-white font-body text-sm focus:border-magenta focus:outline-none"
-          >
-            <option value="" disabled>Select a service…</option>
-            {SERVICES.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-          {errors.service && <p className="mt-1 text-xs text-magenta">{errors.service}</p>}
-        </div>
-      </div>
+    <form onSubmit={onSubmit} noValidate className="grid gap-4 sm:grid-cols-2">
       <div>
-        <Label>Tell us about your project *</Label>
-        <textarea
-          name="message"
-          rows={5}
-          maxLength={1000}
-          placeholder="Describe your design, quantities, material thickness, or custom fabrication needs..."
-          className="w-full bg-near-black border border-white/15 rounded-md px-3 py-3 text-white font-body text-sm focus:border-magenta focus:outline-none"
+        <label htmlFor="cf-name" className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]">
+          Name
+        </label>
+        <input
+          id="cf-name"
+          name="name"
+          className="field"
+          autoComplete="name"
+          aria-invalid={Boolean(errors.name)}
+          aria-describedby={errors.name ? "cf-name-error" : undefined}
         />
-        <div className="mt-1.5 flex flex-wrap justify-between items-center gap-1 text-[11px] text-metallic font-body">
-          <span>Tip: You can attach your CAD drawings (.dxf, .dwg, .step) directly in the WhatsApp chat that opens.</span>
-          <span className="text-magenta font-sans-brand tracking-wider text-[10px] uppercase font-semibold">
-            ✦ DXF/DWG/STEP/PDF Accepted
-          </span>
-        </div>
-        {errors.message && <p className="mt-1 text-xs text-magenta">{errors.message}</p>}
+        {errors.name ? (
+          <p id="cf-name-error" className="mt-1 text-[12px] text-[color:var(--accent-ink)]">
+            {errors.name}
+          </p>
+        ) : null}
       </div>
-      <button
-        type="submit"
-        disabled={submitting}
-        className="mt-2 inline-flex items-center justify-center gap-3 px-7 py-4 bg-magenta-gradient text-white font-sans-brand uppercase tracking-[0.2em] text-sm rounded-md shadow-magenta hover:shadow-glow transition-all disabled:opacity-60"
-      >
-        {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-        Send Enquiry via WhatsApp
-      </button>
-      <p className="text-[11px] font-sans-brand tracking-[0.2em] uppercase text-metallic-dark text-center">
-        We respond within 24 hours · No spam · Your details stay private
-      </p>
+
+      <div>
+        <label htmlFor="cf-phone" className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]">
+          Phone or WhatsApp
+        </label>
+        <input
+          id="cf-phone"
+          name="phone"
+          type="tel"
+          inputMode="tel"
+          className="field"
+          autoComplete="tel"
+          aria-invalid={Boolean(errors.phone)}
+          aria-describedby={errors.phone ? "cf-phone-error" : undefined}
+        />
+        {errors.phone ? (
+          <p id="cf-phone-error" className="mt-1 text-[12px] text-[color:var(--accent-ink)]">
+            {errors.phone}
+          </p>
+        ) : null}
+      </div>
+
+      <div>
+        <label htmlFor="cf-email" className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]">
+          Email <span className="text-[color:var(--ink-muted)]">(optional)</span>
+        </label>
+        <input
+          id="cf-email"
+          name="email"
+          type="email"
+          className="field"
+          autoComplete="email"
+          aria-invalid={Boolean(errors.email)}
+          aria-describedby={errors.email ? "cf-email-error" : undefined}
+        />
+        {errors.email ? (
+          <p id="cf-email-error" className="mt-1 text-[12px] text-[color:var(--accent-ink)]">
+            {errors.email}
+          </p>
+        ) : null}
+      </div>
+
+      <div>
+        <label htmlFor="cf-service" className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]">
+          Service
+        </label>
+        <select
+          id="cf-service"
+          name="service"
+          className="field"
+          defaultValue=""
+          aria-invalid={Boolean(errors.service)}
+          aria-describedby={errors.service ? "cf-service-error" : undefined}
+        >
+          <option value="" disabled>
+            Select a service
+          </option>
+          {SERVICES.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+        {errors.service ? (
+          <p id="cf-service-error" className="mt-1 text-[12px] text-[color:var(--accent-ink)]">
+            {errors.service}
+          </p>
+        ) : null}
+      </div>
+
+      <div className="sm:col-span-2">
+        <label htmlFor="cf-message" className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]">
+          What do you need made?
+        </label>
+        <textarea
+          id="cf-message"
+          name="message"
+          rows={4}
+          className="field"
+          placeholder="Part, material, quantity and deadline. A drawing reference helps."
+          aria-invalid={Boolean(errors.message)}
+          aria-describedby={errors.message ? "cf-message-error" : undefined}
+        />
+        {errors.message ? (
+          <p id="cf-message-error" className="mt-1 text-[12px] text-[color:var(--accent-ink)]">
+            {errors.message}
+          </p>
+        ) : null}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:col-span-2">
+        <button type="submit" className="btn btn-primary" disabled={sending}>
+          {sending ? (
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+          ) : (
+            <Send className="h-4 w-4" aria-hidden />
+          )}
+          {sending ? "Preparing enquiry" : "Send enquiry on WhatsApp"}
+        </button>
+        <p className="text-[12px] text-[color:var(--ink-muted)]">
+          DXF, DWG, STEP or PDF — attach it in the chat.
+        </p>
+      </div>
     </form>
-  );
-}
-
-function Field({
-  label, name, type = "text", error, required,
-}: { label: string; name: string; type?: string; error?: string; required?: boolean }) {
-  return (
-    <div>
-      <Label>{label}{required && " *"}</Label>
-      <input
-        name={name}
-        type={type}
-        maxLength={type === "email" ? 160 : 80}
-        className="w-full bg-near-black border border-white/15 rounded-md px-3 py-3 text-white font-body text-sm focus:border-magenta focus:outline-none"
-      />
-      {error && <p className="mt-1 text-xs text-magenta">{error}</p>}
-    </div>
-  );
-}
-
-function Label({ children }: { children: React.ReactNode }) {
-  return (
-    <label className="block mb-1.5 font-sans-brand text-[11px] tracking-[0.25em] uppercase text-metallic">
-      {children}
-    </label>
   );
 }

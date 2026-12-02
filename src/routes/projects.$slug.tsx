@@ -1,9 +1,13 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, MessageCircle, MapPin, Calendar, Tag } from "lucide-react";
+import { ArrowLeft, ArrowRight, MessageCircle } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
+import { WorkTag } from "@/components/ui/work-tag";
 import { getProjectBySlug, projects, type Project } from "@/lib/projects";
+
+const BASE = "https://veepeeengr.com";
+const absolute = (src: string) => (src.startsWith("http") ? src : `${BASE}${src.startsWith("/") ? "" : "/"}${src}`);
 
 export const Route = createFileRoute("/projects/$slug")({
   loader: ({ params }) => {
@@ -13,8 +17,10 @@ export const Route = createFileRoute("/projects/$slug")({
   },
   head: ({ loaderData, params }) => {
     const p = loaderData?.project;
-    if (!p) return { meta: [{ title: "Project not found · VEEPEE Engineers" }] };
-    const title = `${p.title} · VEEPEE Engineers`;
+    if (!p) return { meta: [{ title: "Project not found | VEEPEE Engineers" }] };
+    const title = `${p.title} | VEEPEE Engineers`;
+    const url = `${BASE}/projects/${params.slug}`;
+    const image = absolute(p.cover);
     return {
       meta: [
         { title },
@@ -22,12 +28,12 @@ export const Route = createFileRoute("/projects/$slug")({
         { property: "og:title", content: title },
         { property: "og:description", content: p.summary },
         { property: "og:type", content: "article" },
-        { property: "og:url", content: `/projects/${params.slug}` },
-        { property: "og:image", content: p.cover },
+        { property: "og:url", content: url },
+        { property: "og:image", content: image },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:image", content: p.cover },
+        { name: "twitter:image", content: image },
       ],
-      links: [{ rel: "canonical", href: `/projects/${params.slug}` }],
+      links: [{ rel: "canonical", href: url }],
       scripts: [
         {
           type: "application/ld+json",
@@ -36,31 +42,45 @@ export const Route = createFileRoute("/projects/$slug")({
             "@type": "CreativeWork",
             name: p.title,
             description: p.summary,
-            image: p.cover,
+            image,
             dateCreated: p.year,
             locationCreated: { "@type": "Place", name: p.location },
-            creator: { "@type": "Organization", name: "VEEPEE Engineers" },
+            creator: { "@type": "Organization", name: "VEEPEE Engineers", url: BASE },
+          }),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: `${BASE}/` },
+              { "@type": "ListItem", position: 2, name: "Projects", item: `${BASE}/projects` },
+              { "@type": "ListItem", position: 3, name: p.title, item: url },
+            ],
           }),
         },
       ],
     };
   },
   notFoundComponent: () => (
-    <div className="min-h-screen bg-[#0A0A0A] text-white grid place-items-center px-6">
-      <div className="text-center">
-        <h1 className="font-display text-6xl text-magenta">404</h1>
-        <p className="mt-3 text-metallic">That project doesn't exist.</p>
-        <Link to="/projects" className="mt-6 inline-block px-5 py-2 border border-white/20 rounded font-sans-brand text-xs uppercase tracking-[0.25em] hover:border-magenta">
+    <div className="grid min-h-screen place-items-center bg-[color:var(--background)] px-6">
+      <div>
+        <p className="mono text-[11px] text-[color:var(--ink-muted)]">404</p>
+        <h1 className="mt-2 text-2xl font-medium text-[color:var(--ink)]">
+          That project doesn't exist
+        </h1>
+        <Link to="/projects" className="btn btn-secondary mt-5">
           All projects
         </Link>
       </div>
     </div>
   ),
   errorComponent: () => (
-    <div className="min-h-screen bg-[#0A0A0A] text-white grid place-items-center px-6">
-      <div className="text-center">
-        <h1 className="font-display text-4xl text-white">Something went wrong</h1>
-        <Link to="/" className="mt-6 inline-block px-5 py-2 border border-white/20 rounded font-sans-brand text-xs uppercase tracking-[0.25em] hover:border-magenta">
+    <div className="grid min-h-screen place-items-center bg-[color:var(--background)] px-6">
+      <div>
+        <h1 className="text-2xl font-medium text-[color:var(--ink)]">This page didn't load</h1>
+        <Link to="/" className="btn btn-secondary mt-5">
           Home
         </Link>
       </div>
@@ -74,94 +94,206 @@ function ProjectDetail() {
   const others = projects.filter((x) => x.slug !== p.slug).slice(0, 3);
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-white overflow-x-hidden">
+    <div className="min-h-screen bg-[color:var(--background)] text-[color:var(--ink)]">
       <SiteHeader />
-      <main>
-        <section className="relative h-[80vh] min-h-[560px] w-full overflow-hidden">
-          <img src={p.cover} alt={p.title} className="absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/40 to-black" />
-          <div className="relative h-full flex items-end">
-            <div className="mx-auto max-w-[1400px] w-full px-6 pb-14">
-              <Link to="/projects" className="inline-flex items-center gap-2 text-magenta font-sans-brand text-xs uppercase tracking-[0.3em] hover:text-white">
-                <ArrowLeft className="h-3 w-3" /> All Projects
+
+      <main id="main">
+        <section className="border-b hairline bg-[color:var(--deep)]">
+          <div className="shell py-10 md:py-14">
+            <nav
+              className="mono flex flex-wrap items-center gap-2 text-[11px] text-[color:var(--ink-muted)]"
+              aria-label="Breadcrumb"
+            >
+              <Link to="/" className="hover:text-[color:var(--ink)]">
+                Home
               </Link>
-              <div className="mt-4 flex flex-wrap gap-4 text-[11px] font-sans-brand uppercase tracking-[0.3em] text-metallic">
-                <span className="flex items-center gap-2"><Tag className="h-3 w-3 text-magenta" /> {p.category}</span>
-                <span className="flex items-center gap-2"><MapPin className="h-3 w-3 text-magenta" /> {p.location}</span>
-                <span className="flex items-center gap-2"><Calendar className="h-3 w-3 text-magenta" /> {p.year}</span>
-              </div>
-              <h1 className="mt-4 font-display text-5xl md:text-7xl text-white leading-[0.95] max-w-5xl">{p.title}</h1>
-              <p className="mt-5 max-w-2xl text-metallic font-body text-lg">{p.summary}</p>
-            </div>
+              <span aria-hidden>/</span>
+              <Link to="/projects" className="hover:text-[color:var(--ink)]">
+                Projects
+              </Link>
+              <span aria-hidden>/</span>
+              <span className="text-[color:var(--ink-soft)]">{p.category}</span>
+            </nav>
+
+            <WorkTag
+              code={`VP-PRJ-${p.year}`}
+              items={[p.location, p.category]}
+              className="mt-6"
+            />
+
+            <h1 className="mt-3 max-w-4xl text-[clamp(2rem,4.5vw,3.4rem)] font-medium leading-[1.02] tracking-[-0.035em]">
+              {p.title}
+            </h1>
+            <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-[color:var(--ink-soft)]">
+              {p.summary}
+            </p>
           </div>
         </section>
 
-        <section className="relative py-24">
-          <div className="mx-auto max-w-[1400px] px-6 grid lg:grid-cols-3 gap-12">
-            <div className="lg:col-span-2">
-              <h2 className="font-display text-3xl md:text-4xl text-white tracking-wide">Brief & Delivery</h2>
-              <p className="mt-5 text-metallic font-body leading-relaxed">{p.body}</p>
+        <div className="shell pt-8 md:pt-10">
+          <div className="overflow-hidden rounded border hairline bg-[color:var(--raised)]">
+            <img
+              src={p.cover}
+              alt={p.title}
+              className="aspect-[16/9] w-full object-cover"
+              fetchPriority="high"
+            />
+          </div>
+        </div>
 
-              <h3 className="mt-12 font-display text-2xl text-white tracking-wide">Scope of work</h3>
-              <ul className="mt-4 grid sm:grid-cols-2 gap-3">
+        <section className="section">
+          <div className="shell grid gap-12 lg:grid-cols-[1.55fr_1fr]">
+            <div>
+              <p className="eyebrow">Brief and delivery</p>
+              <div className="prose-shop mt-4 text-[15px] leading-relaxed text-[color:var(--ink-soft)]">
+                <p>{p.body}</p>
+              </div>
+
+              <h2 className="mt-10 text-[18px] font-medium text-[color:var(--ink)]">Scope of work</h2>
+              <ul className="mt-3 border-t hairline">
                 {p.scope.map((s) => (
-                  <li key={s} className="flex items-center gap-3 text-metallic font-body">
-                    <span className="h-1.5 w-1.5 rotate-45 bg-magenta" /> {s}
+                  <li
+                    key={s}
+                    className="flex items-start gap-3 border-b hairline py-2.5 text-[14px] text-[color:var(--ink-soft)]"
+                  >
+                    <span aria-hidden className="mono mt-0.5 text-[11px] text-[color:var(--ink-muted)]">
+                      —
+                    </span>
+                    {s}
                   </li>
                 ))}
               </ul>
             </div>
 
-            <aside className="grid grid-cols-2 gap-3 h-fit">
-              {p.stats.map((s) => (
-                <div key={s.label} className="border border-white/10 rounded-md p-5">
-                  <div className="font-display text-3xl text-white">{s.value}</div>
-                  <div className="mt-1 font-sans-brand text-[10px] uppercase tracking-[0.3em] text-metallic">{s.label}</div>
-                </div>
-              ))}
+            <aside>
+              <dl className="grid grid-cols-2 gap-x-6 gap-y-6">
+                {p.stats.map((s) => (
+                  <div key={s.label} className="border-t hairline pt-3">
+                    <dt className="mono text-[19px] text-[color:var(--ink)]">{s.value}</dt>
+                    <dd className="mt-1 text-[12px] leading-snug text-[color:var(--ink-muted)]">
+                      {s.label}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div className="mt-8 border-t hairline pt-5">
+                <h2 className="text-[13px] font-medium text-[color:var(--ink)]">
+                  Project facts
+                </h2>
+                <dl className="mono mt-3 space-y-1.5 text-[12px]">
+                  {[
+                    ["Location", p.location],
+                    ["Category", p.category],
+                    ["Completed", p.year],
+                  ].map(([k, v]) => (
+                    <div key={k} className="flex gap-3">
+                      <dt className="w-20 shrink-0 text-[color:var(--ink-muted)]">{k}</dt>
+                      <dd className="text-[color:var(--ink-soft)]">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+
               <a
-                href={`https://wa.me/919000000000?text=${encodeURIComponent(`Hello, I'd like a similar project to ${p.title}.`)}`}
-                target="_blank" rel="noreferrer"
-                className="col-span-2 inline-flex items-center justify-center gap-3 px-5 py-4 text-white font-sans-brand uppercase tracking-[0.2em] text-xs rounded-md"
-                style={{ background: "linear-gradient(135deg,#25D366,#128C7E)" }}
+                href={`https://wa.me/919125142400?text=${encodeURIComponent(
+                  `Hello, I'd like to discuss a project similar to ${p.title}.`,
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-secondary mt-6 w-full justify-start"
               >
-                <MessageCircle className="h-4 w-4" /> Enquire about this project
+                <MessageCircle className="h-4 w-4" aria-hidden />
+                Enquire about this project
               </a>
             </aside>
           </div>
         </section>
 
-        <section className="relative pb-24">
-          <div className="mx-auto max-w-[1400px] px-6">
-            <h3 className="font-display text-3xl text-white tracking-wide">Gallery</h3>
-            <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {p.gallery.map((g, i) => (
-                <div key={i} className="aspect-[4/3] overflow-hidden rounded-lg">
-                  <img src={g} alt={`${p.title} ${i + 1}`} loading="lazy" className="h-full w-full object-cover" />
-                </div>
-              ))}
+        {p.gallery.length > 0 ? (
+          <section className="border-t hairline bg-[color:var(--deep)]">
+            <div className="shell py-12 md:py-16">
+              <p className="eyebrow">Gallery</p>
+              <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] font-medium tracking-[-0.025em]">
+                On site and in the workshop
+              </h2>
+              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {p.gallery.map((g, i) => (
+                  <figure key={`${g}-${i}`}>
+                    <div className="aspect-[4/3] overflow-hidden rounded border hairline bg-[color:var(--raised)]">
+                      <img
+                        src={g}
+                        alt={`${p.title}, view ${i + 1}`}
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  </figure>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        ) : null}
 
-        <section className="relative py-20 bg-near-black border-t border-white/5">
-          <div className="mx-auto max-w-[1400px] px-6">
-            <h3 className="font-display text-3xl text-white tracking-wide">More projects</h3>
-            <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <section className="section">
+          <div className="shell">
+            <div className="flex items-end justify-between gap-6">
+              <div>
+                <p className="eyebrow">More work</p>
+                <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] font-medium tracking-[-0.025em]">
+                  Other commissions
+                </h2>
+              </div>
+              <Link
+                to="/projects"
+                className="mono hidden items-center gap-1.5 text-[11px] text-[color:var(--ink-muted)] hover:text-[color:var(--ink)] sm:inline-flex"
+              >
+                All projects
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+              </Link>
+            </div>
+
+            <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {others.map((o) => (
-                <Link key={o.slug} to="/projects/$slug" params={{ slug: o.slug }} className="group relative aspect-[4/5] overflow-hidden rounded-lg">
-                  <img src={o.cover} alt={o.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-110" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
-                  <div className="absolute bottom-0 left-0 right-0 p-5">
-                    <div className="font-sans-brand text-[10px] uppercase tracking-[0.3em] text-magenta">{o.category}</div>
-                    <div className="mt-1 font-display text-xl text-white">{o.title}</div>
+                <Link key={o.slug} to="/projects/$slug" params={{ slug: o.slug }} className="group block">
+                  <div className="aspect-[4/3] overflow-hidden rounded border hairline bg-[color:var(--raised)]">
+                    <img
+                      src={o.cover}
+                      alt={o.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-opacity duration-300 group-hover:opacity-90"
+                    />
                   </div>
+                  <h3 className="mt-3 text-[14px] font-medium leading-snug">{o.title}</h3>
+                  <p className="mt-1 text-[12px] text-[color:var(--ink-muted)]">
+                    {o.category} · {o.year}
+                  </p>
                 </Link>
               ))}
             </div>
           </div>
         </section>
+
+        <section className="border-t hairline">
+          <div className="shell flex flex-col gap-4 py-10 sm:flex-row sm:items-center sm:justify-between">
+            <p className="max-w-lg text-[14px] leading-relaxed text-[color:var(--ink-soft)]">
+              Have a similar constraint — a facade, a run of screens, a site that has to
+              close on a date? Send the drawing.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link to="/" hash="contact" className="btn btn-primary">
+                Request a quote
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+              <Link to="/projects" className="btn btn-secondary">
+                <ArrowLeft className="h-4 w-4" aria-hidden />
+                Back to projects
+              </Link>
+            </div>
+          </div>
+        </section>
       </main>
+
       <SiteFooter />
       <WhatsAppFloat />
     </div>

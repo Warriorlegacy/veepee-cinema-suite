@@ -1,35 +1,78 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
-import { 
-  Hammer, Compass, Eye, CheckCircle2, 
-  ArrowRight, Download, Upload, Loader2, Send, Sparkles 
-} from "lucide-react";
+import { ArrowRight, CheckCircle2, Download } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
-import { LogoWatermark } from "@/components/ui/logo-watermark";
-import { LazyClientCanvas } from "@/components/three/lazy";
-import { LazyProductModel } from "@/components/three/lazy";
-import { OrbitControls } from "@react-three/drei";
+import { Section } from "@/components/ui/section";
+import { Eyebrow } from "@/components/ui/work-tag";
 import { trackEvent } from "@/lib/analytics";
+import { sendEnquiry, type ContactMethod } from "@/lib/enquiry";
 
-const productJaali = "/catalogue/jaali-screens/jaali-1.webp";
-const productGate = "/catalogue/gates/designer-gate-peacock.png";
-const productRailing = "/catalogue/railings/railing-1.webp";
-const projectHero = "/catalogue/self-designing-facades/facade-sample.png";
+const workJaali = "/catalogue/jaali-screens/jaali-1.webp";
+const workGate = "/catalogue/gates/gate-2.webp";
+const workRailing = "/catalogue/railings/railing-5.webp";
+const workPanel = "/catalogue/jaali-screens/latest-work-2.webp";
+
+const steps = [
+  {
+    title: "Design-to-fabrication translation",
+    body: "Curves, patterns and profiles are translated into CAD/CAM toolpaths, so the cut part follows the drawing rather than a simplified template.",
+  },
+  {
+    title: "Pattern development",
+    body: "We work through the geometry with you — geometric, traditional jaali or a bespoke pattern — to keep strength and visibility in balance.",
+  },
+  {
+    title: "Site-ready coordination",
+    body: "Work is delivered in modular units with standard anchor points, sized for installation on site.",
+  },
+  {
+    title: "Finish and durability",
+    body: "Powder coating with oven curing, or hot-dip galvanizing through our partner line, specified for the exposure the work will see.",
+  },
+];
 
 export const Route = createFileRoute("/architects")({
-  head: () => ({
-    meta: [
-      { title: "Architectural Metalwork & CNC Jaali · VEEPEE Engineers" },
-      { name: "description", content: "Premium custom laser-cut railings, gates, CNC jaali facades, and interior metallic partitions. Translating architectural concepts into steel." },
-      { property: "og:title", content: "Architectural Metalwork & CNC Jaali · VEEPEE Engineers" },
-      { property: "og:description", content: "High-finish custom railings, gates, and facades. Perfect design translation for premium projects." },
-      { property: "og:url", content: "/architects" },
-    ],
-    links: [{ rel: "canonical", href: "/architects" }],
-  }),
+  head: () => {
+    const title = "Architectural Metalwork & CNC Jaali · VEEPEE Engineers";
+    const description =
+      "Premium custom laser-cut railings, gates, CNC jaali facades, and interior metallic partitions. Translating architectural concepts into steel.";
+    const url = "https://veepeeengr.com/architects";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        {
+          property: "og:description",
+          content:
+            "High-finish custom railings, gates, and facades. Perfect design translation for premium projects.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: url },
+        { property: "og:locale", content: "en_IN" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+      ],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://veepeeengr.com" },
+              { "@type": "ListItem", position: 2, name: "Architects", item: url },
+            ],
+          }),
+        },
+      ],
+    };
+  },
   component: ArchitectsLandingPage,
 });
 
@@ -48,9 +91,8 @@ type Errors = Partial<Record<keyof z.infer<typeof schema>, string>>;
 function ArchitectsLandingPage() {
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [submitted, setSubmitted] = useState<ContactMethod | false>(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [activeModel, setActiveModel] = useState<"jaali" | "gate" | "railing">("jaali");
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -71,326 +113,518 @@ function ArchitectsLandingPage() {
     setSubmitting(true);
     const d = parsed.data;
 
-    const text =
-      `*New Architect / Builder Enquiry*%0A%0A` +
-      `*Name:* ${d.name}%0A` +
-      `*Type:* ${d.projectType}%0A` +
-      `*City:* ${d.city}%0A` +
-      `*Phone:* ${d.phone}%0A` +
-      `*Details:* ${encodeURIComponent(d.description)}%0A` +
-      `*Timeline:* ${d.timeline}%0A` +
-      `*Preferred Reply:* ${d.contactMethod}%0A` +
-      (selectedFile ? `*Drawing Reference:* ${encodeURIComponent(selectedFile.name)} (will upload in chat)%0A` : "");
+    trackEvent("architect_consultation_submit", { projectType: d.projectType });
 
-    trackEvent("architect_consultation_submit", { projectType: d.projectType, city: d.city });
+    const via = sendEnquiry({
+      subject: "New architect / builder enquiry",
+      contactMethod: d.contactMethod,
+      fields: [
+        ["Name", d.name],
+        ["City", d.city],
+        ["Project type", d.projectType],
+        ["Phone", d.phone],
+        ["Brief", d.description],
+        ["Timeline", d.timeline],
+        ...(selectedFile
+          ? ([["Drawing", `${selectedFile.name} (attaching in chat)`]] as Array<[string, string]>)
+          : []),
+      ],
+    });
 
-    window.open(`https://wa.me/919125142400?text=${text}`, "_blank", "noopener,noreferrer");
     setSubmitting(false);
-    setSubmitted(true);
+    setSubmitted(via);
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-white overflow-x-hidden font-body">
+    <div className="min-h-screen bg-[color:var(--background)] text-[color:var(--ink)]">
       <SiteHeader />
 
-      {/* Hero Section */}
-      <section className="relative min-h-[90vh] flex items-center pt-24 pb-16 bg-black">
-        <div className="absolute inset-0 z-0 opacity-40 pointer-events-auto">
-          <LazyClientCanvas
-            className="w-full h-full"
-            cameraPosition={[0, 0, 3.5]}
-            cameraFov={45}
-          >
-            <ambientLight intensity={1.5} />
-            <directionalLight position={[5, 5, 5]} intensity={2.5} />
-            <pointLight position={[-5, -5, -5]} intensity={1.5} />
-            <LazyProductModel type={activeModel} position={[0, 0, 0]} />
-            <OrbitControls enableZoom={false} autoRotate autoRotateSpeed={0.5} />
-          </LazyClientCanvas>
-        </div>
+      <main>
+        <section className="border-b hairline bg-[color:var(--deep)]">
+          <div className="shell py-12 md:py-16">
+            <nav
+              className="mono flex items-center gap-2 text-[11px] text-[color:var(--ink-muted)]"
+              aria-label="Breadcrumb"
+            >
+              <Link to="/" className="hover:text-[color:var(--ink)]">
+                Home
+              </Link>
+              <span aria-hidden>/</span>
+              <span className="text-[color:var(--ink-soft)]">Architects</span>
+            </nav>
 
-        <div className="absolute inset-0 z-[1] bg-gradient-to-b from-black/40 via-transparent to-black" />
-        <div className="absolute inset-0 grid-overlay opacity-25 z-[1]" />
-        <LogoWatermark opacity={0.08} size={700} position="top-right" glow={true} className="z-[1]" />
-
-        <div className="relative z-10 mx-auto w-full max-w-[1400px] px-6 md:px-16 grid lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-7 bg-black/60 backdrop-blur-md p-8 rounded-lg border border-white/10">
-            <div className="flex items-center gap-3 mb-6">
-              <span className="h-px w-10 bg-magenta" />
-              <span className="font-sans-brand text-xs tracking-[0.4em] text-magenta uppercase">
-                Premium Metal Finishes
-              </span>
-            </div>
-            <h1 className="font-display text-[9vw] md:text-[5vw] lg:text-[4.5rem] leading-[0.95] text-white">
-              Custom Railings, Gates & <span className="text-gradient-magenta">CNC Jaali Systems.</span>
+            <Eyebrow className="mt-7">For architects and builders</Eyebrow>
+            <h1 className="mt-4 max-w-3xl text-[clamp(2rem,4.5vw,3.4rem)] font-medium leading-[1.02] tracking-[-0.035em]">
+              Custom railings, gates and CNC jaali, built to your drawings.
             </h1>
-            <p className="mt-6 max-w-xl font-sans-brand text-lg text-metallic">
-              Translating complex architectural concepts into precise, installable structural and decorative metal solutions. Made with precision cutting and premium finishes.
+            <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-[color:var(--ink-soft)]">
+              VEEPEE Engineers fabricates laser-cut railings, gates, jaali screens and facade panels
+              at Maheshpur, Varanasi. Share an elevation or detail drawing and we will review it
+              with you before fabrication.
             </p>
-            
-            {/* Interactive Model Toggles */}
-            <div className="mt-6 flex gap-2 font-sans-brand">
-              <span className="text-xs uppercase tracking-wider text-metallic self-center mr-2">Interactive 3D Preview:</span>
-              {(["jaali", "gate", "railing"] as const).map((m) => (
-                <button
-                  key={m}
-                  onClick={() => setActiveModel(m)}
-                  className={`px-3 py-1 text-xs uppercase tracking-wider rounded border transition-all ${
-                    activeModel === m
-                      ? "bg-magenta border-magenta text-white"
-                      : "border-white/20 text-metallic hover:text-white hover:border-white/40"
-                  }`}
-                >
-                  {m}
-                </button>
-              ))}
-            </div>
 
-            <div className="mt-8 flex flex-wrap gap-4 font-sans-brand">
-              <a
-                href="#consultation-form"
-                className="inline-flex items-center gap-3 px-6 py-3.5 bg-magenta-gradient text-white font-sans-brand uppercase tracking-[0.2em] text-sm rounded-md shadow-magenta hover:shadow-glow transition-all"
-              >
-                Share Your Drawing
-                <ArrowRight className="h-4 w-4" />
+            <div className="mt-7 flex flex-wrap gap-3">
+              <a href="#consultation-form" className="btn btn-primary">
+                Share your drawing
+                <ArrowRight className="h-4 w-4" aria-hidden />
               </a>
               <a
                 href="/VEEPEE_Engineers_Architect_Lookbook.pdf"
                 download="VEEPEE_Engineers_Architect_Lookbook.pdf"
-                className="inline-flex items-center gap-3 px-6 py-3.5 border border-white/20 text-white font-sans-brand uppercase tracking-[0.2em] text-sm rounded-md hover:bg-white/5 hover:border-magenta transition-all"
+                className="btn btn-secondary"
               >
-                <Download className="h-4 w-4 text-magenta" />
-                Download Lookbook
+                <Download className="h-4 w-4" aria-hidden />
+                Download the lookbook
               </a>
             </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Services and Delivery Value */}
-      <section className="py-24 border-t border-white/5 noise">
-        <div className="mx-auto max-w-[1400px] px-6">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="h-px w-10 bg-magenta" />
-            <span className="font-sans-brand text-[10px] tracking-[0.4em] text-magenta uppercase">Execution</span>
-          </div>
-          <h2 className="font-display text-4xl md:text-5xl text-white">Precise execution of design intent</h2>
-          
-          <div className="mt-12 grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              {
-                icon: Sparkles,
-                title: "Design-to-Fab Translation",
-                desc: "Every custom curve, pattern, and profile translated perfectly using computer-aided fabrication tools."
-              },
-              {
-                icon: Compass,
-                title: "Pattern Development",
-                desc: "Collaborate to optimize geometric, traditional jaali, or bespoke patterns for optimal strength and visibility."
-              },
-              {
-                icon: Hammer,
-                title: "Site-Ready Coordination",
-                desc: "Delivered in modular units with standard anchor points, optimized for local site-ready installation."
-              },
-              {
-                icon: Eye,
-                title: "Finish & Durability",
-                desc: "High-grade finishing, hot-dip galvanizing options, and curing ovens to ensure lifetime resistance."
-              }
-            ].map((card, i) => (
-              <div key={i} className="glass p-8 rounded-lg border border-white/10 hover:border-magenta/50 transition-colors">
-                <card.icon className="h-8 w-8 text-magenta mb-5" strokeWidth={1.5} />
-                <h3 className="font-display text-xl text-white tracking-wide mb-2">{card.title}</h3>
-                <p className="text-sm text-metallic leading-relaxed font-body">{card.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Before / After Case Proof */}
-      <section className="py-20 bg-near-black">
-        <div className="mx-auto max-w-[1400px] px-6">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="h-px w-10 bg-magenta" />
-            <span className="font-sans-brand text-[10px] tracking-[0.4em] text-magenta uppercase">Visual Proof</span>
-          </div>
-          <h2 className="font-display text-4xl md:text-5xl text-white mb-10">Commission Gallery</h2>
-          
-          <div className="grid md:grid-cols-4 gap-6">
-            {[
-              { img: productJaali, label: "CNC Laser-Cut Jaali Facade" },
-              { img: productGate, label: "Premium Wrought-Iron Main Gate" },
-              { img: productRailing, label: "Custom Curved Atrium Railing" },
-              { img: projectHero, label: "Blackened Steel Facade Panel" }
-            ].map((p, i) => (
-              <div key={i} className="rounded-lg overflow-hidden relative aspect-[4/5] group">
-                <img src={p.img} alt={p.label} className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent flex items-end p-4">
-                  <p className="text-sm text-white font-sans-brand uppercase tracking-wider">{p.label}</p>
+            <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4 border-t hairline pt-6">
+              {[
+                ["Since 1976", "Working in Varanasi"],
+                ["5 kW", "Fiber laser"],
+                ["3000 × 1500 mm", "Cutting bed"],
+                ["DXF · DWG · STEP", "Drawing formats"],
+              ].map(([value, label]) => (
+                <div key={label} className="border-l hairline pl-4">
+                  <dt className="mono text-[15px] text-[color:var(--ink)]">{value}</dt>
+                  <dd className="mt-0.5 text-[12px] text-[color:var(--ink-muted)]">{label}</dd>
                 </div>
-              </div>
-            ))}
+              ))}
+            </dl>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Consultation Form */}
-      <section id="consultation-form" className="py-24 border-t border-white/5 noise">
-        <div className="mx-auto max-w-[800px] px-6">
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-3 mb-4">
-              <span className="h-px w-10 bg-magenta" />
-              <span className="font-sans-brand text-xs tracking-[0.4em] text-magenta uppercase">Consultation</span>
-              <span className="h-px w-10 bg-magenta" />
+        <Section>
+          <div className="grid gap-10 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-16">
+            <div>
+              <Eyebrow>How we work with architects</Eyebrow>
+              <h2 className="mt-4 text-[clamp(1.8rem,3.4vw,2.6rem)] font-medium leading-[1.05] tracking-[-0.03em]">
+                From drawing to site-ready panel.
+              </h2>
+              <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[color:var(--ink-soft)]">
+                The same four stages apply whether the job is a single gate or a run of facade
+                screens.
+              </p>
             </div>
-            <h2 className="font-display text-4xl md:text-5xl text-white">Book Design Consultation</h2>
-            <p className="mt-3 text-metallic max-w-md mx-auto font-body">
-              Upload your elevation drawing or design references. Our engineering architects will schedule a review session.
+
+            <ol className="border-t hairline">
+              {steps.map((step, index) => (
+                <li
+                  key={step.title}
+                  className="grid grid-cols-[40px_1fr] gap-4 border-b hairline py-6"
+                >
+                  <span className="mono text-[12px] text-[color:var(--ink-muted)]">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <h3 className="text-[16px] font-medium text-[color:var(--ink)]">
+                      {step.title}
+                    </h3>
+                    <p className="mt-1.5 text-[14px] leading-relaxed text-[color:var(--ink-soft)]">
+                      {step.body}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Section>
+
+        <Section tight className="border-t hairline">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <Eyebrow>Work samples</Eyebrow>
+              <h2 className="mt-4 text-[clamp(1.8rem,3.4vw,2.6rem)] font-medium leading-[1.05] tracking-[-0.03em]">
+                Patterns, gates and screens.
+              </h2>
+            </div>
+            <p className="max-w-sm text-[14px] leading-relaxed text-[color:var(--ink-soft)]">
+              A small selection of the work. The catalogue carries the full range of patterns and
+              sizes.
             </p>
           </div>
 
-          {submitted ? (
-            <div className="glass rounded-lg p-10 text-center border border-magenta/40">
-              <CheckCircle2 className="h-12 w-12 text-magenta mx-auto mb-4" />
-              <h3 className="font-display text-3xl text-white tracking-wide">Consultation Booked</h3>
-              <p className="mt-3 text-metallic font-body max-w-lg mx-auto">
-                We've compiled your consultation request and opened a WhatsApp session. Please send the message and attach your design reference drawing in the chat window.
-              </p>
-              <button
-                onClick={() => setSubmitted(false)}
-                className="mt-6 px-6 py-2.5 text-xs font-sans-brand uppercase tracking-[0.25em] border border-white/20 rounded text-metallic hover:text-white hover:border-magenta transition-all"
-              >
-                Submit Another Consultation Request
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={onSubmit} className="glass rounded-lg p-8 border border-white/10 grid gap-6 text-left">
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block mb-1.5 font-sans-brand text-xs uppercase tracking-wider text-metallic">Architect Name *</label>
-                  <input
-                    name="name"
-                    type="text"
-                    required
-                    className="w-full bg-near-black border border-white/15 rounded-md px-3 py-3 text-white font-body text-sm focus:border-magenta focus:outline-none"
-                  />
-                  {errors.name && <p className="mt-1 text-xs text-magenta">{errors.name}</p>}
-                </div>
-                <div>
-                  <label className="block mb-1.5 font-sans-brand text-xs uppercase tracking-wider text-metallic">Project Type *</label>
-                  <select
-                    name="projectType"
-                    defaultValue="residential"
-                    className="w-full bg-near-black border border-white/15 rounded-md px-3 py-3 text-white font-body text-sm focus:border-magenta focus:outline-none"
-                  >
-                    <option value="residential">Residential Elevation</option>
-                    <option value="commercial">Commercial / Retail Spaces</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block mb-1.5 font-sans-brand text-xs uppercase tracking-wider text-metallic">City *</label>
-                  <input
-                    name="city"
-                    type="text"
-                    required
-                    className="w-full bg-near-black border border-white/15 rounded-md px-3 py-3 text-white font-body text-sm focus:border-magenta focus:outline-none"
-                  />
-                  {errors.city && <p className="mt-1 text-xs text-magenta">{errors.city}</p>}
-                </div>
-                <div>
-                  <label className="block mb-1.5 font-sans-brand text-xs uppercase tracking-wider text-metallic">Phone Number *</label>
-                  <input
-                    name="phone"
-                    type="tel"
-                    required
-                    className="w-full bg-near-black border border-white/15 rounded-md px-3 py-3 text-white font-body text-sm focus:border-magenta focus:outline-none"
-                  />
-                  {errors.phone && <p className="mt-1 text-xs text-magenta">{errors.phone}</p>}
-                </div>
-              </div>
-
-              <div>
-                <label className="block mb-1.5 font-sans-brand text-xs uppercase tracking-wider text-metallic">Design Context / Description *</label>
-                <textarea
-                  name="description"
-                  rows={4}
-                  required
-                  placeholder="Dimensions, style ideas, metal finish preferences, staircase layout..."
-                  className="w-full bg-near-black border border-white/15 rounded-md px-3 py-3 text-white font-body text-sm focus:border-magenta focus:outline-none"
+          <div className="mt-10 grid gap-x-6 gap-y-10 md:grid-cols-12">
+            <figure className="md:col-span-5">
+              <div className="aspect-[3/4] overflow-hidden rounded bg-[color:var(--raised)]">
+                <img
+                  src={workJaali}
+                  alt="Two laser-cut jaali panels standing in the workshop"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
                 />
-                {errors.description && <p className="mt-1 text-xs text-magenta">{errors.description}</p>}
               </div>
+              <figcaption className="mt-3 border-t hairline pt-3 text-[13px] text-[color:var(--ink-soft)]">
+                Laser-cut jaali panels in the workshop.
+              </figcaption>
+            </figure>
 
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block mb-1.5 font-sans-brand text-xs uppercase tracking-wider text-metallic">Target Completion *</label>
-                  <input
-                    name="timeline"
-                    type="text"
-                    required
-                    placeholder="e.g. Under 4 weeks, urgent site-ready"
-                    className="w-full bg-near-black border border-white/15 rounded-md px-3 py-3 text-white font-body text-sm focus:border-magenta focus:outline-none"
-                  />
-                  {errors.timeline && <p className="mt-1 text-xs text-magenta">{errors.timeline}</p>}
+            <figure className="md:col-span-6 md:col-start-7 md:mt-16">
+              <div className="aspect-[3/4] overflow-hidden rounded bg-[color:var(--raised)]">
+                <img
+                  src={workGate}
+                  alt="A laser-cut steel gate leaf with a floral pattern"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <figcaption className="mt-3 border-t hairline pt-3 text-[13px] text-[color:var(--ink-soft)]">
+                A laser-cut gate leaf in the workshop.
+              </figcaption>
+            </figure>
+
+            <figure className="md:col-span-6 md:col-start-1">
+              <div className="aspect-[3/4] overflow-hidden rounded bg-[color:var(--raised)]">
+                <img
+                  src={workRailing}
+                  alt="Laser-cut railing panels along an interior staircase"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <figcaption className="mt-3 border-t hairline pt-3 text-[13px] text-[color:var(--ink-soft)]">
+                Laser-cut railing on an interior stair.
+              </figcaption>
+            </figure>
+
+            <figure className="md:col-span-5 md:col-start-8 md:mt-12">
+              <div className="aspect-[3/4] overflow-hidden rounded bg-[color:var(--raised)]">
+                <img
+                  src={workPanel}
+                  alt="A circular laser-cut steel panel with a geometric border"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <figcaption className="mt-3 border-t hairline pt-3 text-[13px] text-[color:var(--ink-soft)]">
+                A laser-cut panel in the workshop.
+              </figcaption>
+            </figure>
+          </div>
+
+          <div className="mt-10">
+            <a href="/catalogue" className="btn btn-secondary">
+              Browse the catalogue
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </a>
+          </div>
+        </Section>
+
+        <Section id="consultation-form" className="border-t hairline bg-[color:var(--deep)]">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-14">
+            <div>
+              <Eyebrow>Consultation</Eyebrow>
+              <h2 className="mt-4 text-[clamp(1.8rem,3.4vw,2.6rem)] font-medium leading-[1.05] tracking-[-0.03em]">
+                Book a design review.
+              </h2>
+              <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[color:var(--ink-soft)]">
+                Send your elevation drawing or design reference. We will review it and schedule a
+                consultation.
+              </p>
+
+              {submitted ? (
+                <div className="card mt-8 p-8">
+                  <CheckCircle2 className="h-5 w-5 text-[color:var(--accent-ink)]" aria-hidden />
+                  <h3 className="mt-4 text-[20px] font-medium text-[color:var(--ink)]">
+                    Consultation request ready
+                  </h3>
+                  <p className="mt-2 max-w-lg text-[14px] leading-relaxed text-[color:var(--ink-soft)]">
+                    {submitted === "whatsapp"
+                      ? "WhatsApp has opened with your details. Press send and attach the drawing in the chat."
+                      : "Your email client has opened with the details. Press send and attach the drawing to the message."}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSubmitted(false)}
+                    className="btn btn-secondary btn-sm mt-5"
+                  >
+                    Start another request
+                  </button>
                 </div>
-                <div>
-                  <label className="block mb-1.5 font-sans-brand text-xs uppercase tracking-wider text-metallic">Upload Drawing / Reference (Optional)</label>
-                  <div className="relative">
-                    <input
-                      type="file"
-                      onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                    />
-                    <div className="w-full bg-near-black border border-white/15 rounded-md px-3 py-3 text-metallic font-body text-sm flex items-center gap-2 hover:border-white/35 transition-colors">
-                      <Upload className="h-4 w-4 text-magenta" />
-                      <span className="truncate max-w-[200px]">
-                        {selectedFile ? selectedFile.name : "Select JPG/PDF/DWG..."}
-                      </span>
+              ) : (
+                <form onSubmit={onSubmit} className="card mt-8 grid gap-5 p-6 md:p-8">
+                  <p className="mono text-[11px] text-[color:var(--ink-muted)]">
+                    All fields required except the drawing.
+                  </p>
+
+                  <div className="grid gap-5 md:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="architect-name"
+                        className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]"
+                      >
+                        Your name
+                      </label>
+                      <input
+                        id="architect-name"
+                        name="name"
+                        type="text"
+                        required
+                        className="field"
+                        aria-invalid={Boolean(errors.name)}
+                        aria-describedby={errors.name ? "architect-name-error" : undefined}
+                      />
+                      {errors.name ? (
+                        <p
+                          id="architect-name-error"
+                          className="mt-1 text-[12px] text-[color:var(--accent-ink)]"
+                        >
+                          {errors.name}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="architect-project-type"
+                        className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]"
+                      >
+                        Project type
+                      </label>
+                      <select
+                        id="architect-project-type"
+                        name="projectType"
+                        defaultValue="residential"
+                        className="field"
+                      >
+                        <option value="residential">Residential elevation</option>
+                        <option value="commercial">Commercial or retail space</option>
+                      </select>
                     </div>
                   </div>
-                  <p className="text-[10px] text-metallic-dark mt-1 font-sans-brand">Files should be sent inside WhatsApp chat when it opens.</p>
-                </div>
+
+                  <div className="grid gap-5 md:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="architect-city"
+                        className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]"
+                      >
+                        City
+                      </label>
+                      <input
+                        id="architect-city"
+                        name="city"
+                        type="text"
+                        required
+                        className="field"
+                        aria-invalid={Boolean(errors.city)}
+                        aria-describedby={errors.city ? "architect-city-error" : undefined}
+                      />
+                      {errors.city ? (
+                        <p
+                          id="architect-city-error"
+                          className="mt-1 text-[12px] text-[color:var(--accent-ink)]"
+                        >
+                          {errors.city}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="architect-phone"
+                        className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]"
+                      >
+                        Phone number
+                      </label>
+                      <input
+                        id="architect-phone"
+                        name="phone"
+                        type="tel"
+                        inputMode="tel"
+                        required
+                        className="field"
+                        aria-invalid={Boolean(errors.phone)}
+                        aria-describedby={errors.phone ? "architect-phone-error" : undefined}
+                      />
+                      {errors.phone ? (
+                        <p
+                          id="architect-phone-error"
+                          className="mt-1 text-[12px] text-[color:var(--accent-ink)]"
+                        >
+                          {errors.phone}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="architect-description"
+                      className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]"
+                    >
+                      Design context
+                    </label>
+                    <textarea
+                      id="architect-description"
+                      name="description"
+                      rows={4}
+                      required
+                      placeholder="Dimensions, style ideas, metal finish preferences, staircase layout..."
+                      className="field"
+                      aria-invalid={Boolean(errors.description)}
+                      aria-describedby={
+                        errors.description ? "architect-description-error" : undefined
+                      }
+                    />
+                    {errors.description ? (
+                      <p
+                        id="architect-description-error"
+                        className="mt-1 text-[12px] text-[color:var(--accent-ink)]"
+                      >
+                        {errors.description}
+                      </p>
+                    ) : null}
+                  </div>
+
+                  <div className="grid gap-5 md:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="architect-timeline"
+                        className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]"
+                      >
+                        Target completion
+                      </label>
+                      <input
+                        id="architect-timeline"
+                        name="timeline"
+                        type="text"
+                        required
+                        placeholder="e.g. under 4 weeks, urgent site-ready"
+                        className="field"
+                        aria-invalid={Boolean(errors.timeline)}
+                        aria-describedby={errors.timeline ? "architect-timeline-error" : undefined}
+                      />
+                      {errors.timeline ? (
+                        <p
+                          id="architect-timeline-error"
+                          className="mt-1 text-[12px] text-[color:var(--accent-ink)]"
+                        >
+                          {errors.timeline}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="architect-drawing"
+                        className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]"
+                      >
+                        Drawing or reference{" "}
+                        <span className="text-[color:var(--ink-muted)]">(optional)</span>
+                      </label>
+                      <input
+                        id="architect-drawing"
+                        type="file"
+                        onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+                        className="field h-auto py-2.5 text-[13px] file:mr-3 file:rounded-md file:border-0 file:bg-[color:var(--raised)] file:px-3 file:py-1.5 file:text-[12px] file:text-[color:var(--ink)]"
+                      />
+                      <p className="mt-1.5 text-[12px] leading-relaxed text-[color:var(--ink-muted)]">
+                        JPG, PDF or DWG. Attach the file in WhatsApp or email after it opens.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="architect-contact-method"
+                      className="mb-1.5 block text-[13px] text-[color:var(--ink-soft)]"
+                    >
+                      Preferred communication
+                    </label>
+                    <select
+                      id="architect-contact-method"
+                      name="contactMethod"
+                      defaultValue="whatsapp"
+                      className="field"
+                    >
+                      <option value="whatsapp">WhatsApp consultation</option>
+                      <option value="email">Email with lookbook and quote</option>
+                    </select>
+                  </div>
+
+                  <div className="flex flex-col gap-3 border-t hairline pt-5 sm:flex-row sm:items-center">
+                    <button type="submit" disabled={submitting} className="btn btn-primary">
+                      {submitting ? "Opening…" : "Send consultation request"}
+                    </button>
+                    <p className="text-[12px] leading-relaxed text-[color:var(--ink-muted)]">
+                      This opens WhatsApp or your email client with the details filled in. Nothing
+                      is sent until you press send.
+                    </p>
+                  </div>
+                </form>
+              )}
+            </div>
+
+            <aside className="space-y-8">
+              <div className="border-t hairline pt-5">
+                <h3 className="text-[13px] font-medium text-[color:var(--ink)]">What to send</h3>
+                <ul className="mt-4 space-y-3">
+                  {[
+                    "An elevation, section or detail drawing — DXF, DWG, STEP or PDF.",
+                    "A pattern reference if the design is not drawn yet.",
+                    "Material and finish, if they are already decided.",
+                    "The site city and the date the installation has to be ready.",
+                  ].map((item) => (
+                    <li
+                      key={item}
+                      className="border-t hairline pt-3 text-[13px] leading-relaxed text-[color:var(--ink-soft)]"
+                    >
+                      {item}
+                    </li>
+                  ))}
+                </ul>
               </div>
 
-              <div className="mb-4">
-                <label className="block mb-1.5 font-sans-brand text-xs uppercase tracking-wider text-metallic">Preferred Communication *</label>
-                <select
-                  name="contactMethod"
-                  defaultValue="whatsapp"
-                  className="w-full bg-near-black border border-white/15 rounded-md px-3 py-3 text-white font-body text-sm focus:border-magenta focus:outline-none"
-                >
-                  <option value="whatsapp">WhatsApp Consultation</option>
-                  <option value="email">Formal E-mail Lookbook & Quote</option>
-                </select>
+              <div className="border-t hairline pt-5">
+                <h3 className="text-[13px] font-medium text-[color:var(--ink)]">
+                  Talk to the workshop
+                </h3>
+                <dl className="mt-4 space-y-4">
+                  <div>
+                    <dt className="mono text-[10px] text-[color:var(--ink-muted)]">
+                      Phone and WhatsApp
+                    </dt>
+                    <dd className="mt-0.5 text-[13px]">
+                      <a
+                        href="tel:+919125142400"
+                        className="text-[color:var(--ink-soft)] hover:text-[color:var(--ink)]"
+                      >
+                        +91 91251 42400
+                      </a>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="mono text-[10px] text-[color:var(--ink-muted)]">Email</dt>
+                    <dd className="mt-0.5 text-[13px]">
+                      <a
+                        href="mailto:veepeeengr@gmail.com"
+                        className="text-[color:var(--ink-soft)] hover:text-[color:var(--ink)]"
+                      >
+                        veepeeengr@gmail.com
+                      </a>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="mono text-[10px] text-[color:var(--ink-muted)]">Workshop</dt>
+                    <dd className="mt-0.5 text-[13px] leading-relaxed text-[color:var(--ink-soft)]">
+                      225/1 Maheshpur Industrial Estate, Varanasi 221106
+                    </dd>
+                  </div>
+                </dl>
               </div>
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-3 px-7 py-4 bg-magenta-gradient text-white font-sans-brand uppercase tracking-[0.2em] text-sm rounded-md shadow-magenta hover:shadow-glow transition-all"
-              >
-                {submitting ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <>
-                    <Send className="h-4 w-4" />
-                    Request Consultation via WhatsApp
-                  </>
-                )}
-              </button>
-            </form>
-          )}
-
-          <p className="mt-8 text-center text-xs text-metallic-dark uppercase tracking-widest font-sans-brand">
-            Preferred fabrication partner for architects, interior designers and builders seeking premium execution.
-          </p>
-        </div>
-      </section>
+              <p className="border-t hairline pt-5 text-[12px] leading-relaxed text-[color:var(--ink-muted)]">
+                Working with architects, interior designers and builders since 1976.
+              </p>
+            </aside>
+          </div>
+        </Section>
+      </main>
 
       <SiteFooter />
       <WhatsAppFloat />

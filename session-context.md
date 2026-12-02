@@ -1,63 +1,48 @@
-# Session Context — VEEPEE Cinema Suite
+# Session Context — VEEPEE Engineers (Varanasi)
 
 ## Objective
-Execute the full MNC-grade redesign of VEEPEE Cinema Suite — premium visual upgrade, dark/light theme system, 100% AI image replacement, site-wide logo watermarking, and MNC enterprise contrast normalization.
+Unslop the production VEEPEE Engineers marketing site, finish the design system, run the
+SEO pass, deploy to Cloudflare production, push to GitHub, and keep this context file current.
+
+## Live & Repos
+- Production (Cloudflare Workers, nitro output): `https://warriorlegacy-veepee-cinema-suite.piyushrajsingh092.workers.dev`
+- Canonical domain: `https://veepeeengr.com`
+- Source: `https://github.com/Warriorlegacy/veepee-cinema-suite.git` (`main`)
 
 ## Stack
-TanStack Start (SSR), React 19, Bun, Vite 7, Tailwind CSS v4, Three.js/R3F, Framer Motion
+TanStack Start (SSR) on `@lovable.dev/vite-tanstack-config` + Nitro (Cloudflare target), React 19,
+Bun, Vite 7, Tailwind CSS v4, lucide-react icons, local data + optional Supabase storage.
 
-## Brand & Design Specs
-- Primary Accent: Veepee Magenta (`#D4148E`)
-- Theme Default: Dark Mode (`#050505` base background, glowing neon highlights)
-- Light Mode: MNC Enterprise Contrast (`#F8FAFC` base, `#0F172A` high-contrast text, `#FFFFFF` crisp cards)
-- Watermark: Large 600px–850px grayscale VEEPEE emblem embedded site-wide with neon glow
-- Imagery: 100% AI-Generated WebP/PNG Renders (No raw camera `imgi_` photos)
+## Design System (current — unslop pass applied)
+- Steel-tinted neutral ramp: `--deep #0d0d0c`, `--background #131312`, `--card #1a1a19`, `--raised #232322`.
+- Ink roles: `--ink`, `--ink-soft`, `--ink-muted`; accent `--accent #D4148E`, accent-ink `--f279c4` (text on dark).
+- Hairlines = `1px solid` neutral borders; radii 6–8px; buttons height 44px (32px small), radius 8px (6px small).
+- Type: Inter (UI) + IBM Plex Mono (figures/tags). Sentence-case headings, mono eyebrows, mono figures.
+- Sections use `.shell`, `.section`, `.eyebrow`, `.tag`, `.chip`, `.field`, `.btn*`, `.card`, `.spec-table`, `.mono`.
+- No gradients, glows, keyframe motion, uppercase tracking, emoji, pill-everything, glow/borders-on-white hacks.
+- Reduced motion respected; `scroll-behavior: smooth` only in default.
 
----
+## Implemented Features
+- Home (`/`): hero over real laser photo with mono spec strip, trust strip, services, products, catalogue CTA,
+  process, featured project, workshop, technical specs, industries strip, testimonials, FAQ accordion, contact.
+- Catalogue (`/catalogue`): groups/chips, search, product grid, accessible lightbox (focus trap, arrows, thumbs), WhatsApp/RFQ CTAs.
+- Services (`/services/$id`), Projects (`/projects`, `/projects/$slug`), Facilities, Architects, Export,
+  Procurement (`/procurement`), Admin (noindex, Supabase-backed), Privacy (`/privacy`).
+- SEO: robots.txt, sitemap.xml (+sitemap-index, sitemap-catalogue.xml image sitemap, sitemap-services.xml),
+  LocalBusiness/FAQPage/Service/CreativeWork/Breadcrumb/CollectionPage/ItemList JSON-LD, OG image `/og-cover.jpg`
+  (1200x630), canonicals, geo meta, review markup (4.7 / 93), keywords.
 
-## Completed Work & Achievements
+## Notes
+- Supabase now optional: `src/lib/services.functions.ts` returns `LOCAL_SERVICES` when env vars are absent,
+  so the public site renders without server secrets (deployed on Cloudflare with local fallbacks).
+- Enquiries open WhatsApp via `src/lib/enquiry.ts` `sendEnquiry` (single encode of body; WhatsApp | email by preference).
+- Dev-only debug routes (`debug.*`) removed; three.js components removed.
+- `.env` untracked; `.env.example` added.
 
-### 1. Light Mode & Dark Mode CSS Theme Engine (`src/styles.css`)
-- Set Dark Mode as system default for both SSR and client rendering.
-- Overhauled `.light` theme CSS rules for MNC enterprise standards:
-  - Text: `#0F172A` / `#334155` for 100% crisp contrast.
-  - Backgrounds & Cards: `#F8FAFC` page background with `#FFFFFF` cards and soft elevation shadows (`0 10px 30px rgba(15,23,42,0.08)`).
-  - Preserved white text readability inside `.bg-magenta-gradient`, `.btn-magenta`, and `.bg-whatsapp`.
+## Previous design language (superseded by the unslop pass)
+Before: glassmorphism, magenta gradients, glow cards, magnetic buttons, logo watermarks, framer-motion, three.js hero.
+Now: flat surfaces, single accent, mono detail.
 
-### 2. Priority Logo Watermark Site-Wide (`src/components/ui/logo-watermark.tsx`)
-- Upgraded `LogoWatermark` component to support dynamic positioning (`top-right`, `bottom-left`, `center`), custom sizes (up to 850px), opacity, neon glow, and theme-adaptive CSS filters (`.logo-watermark-img`).
-- Embedded large watermarks in:
-  - **All 9 Home Sections** (`home-sections.tsx`): Hero, Services, Products, Process, Workshop, TechnicalSpecs, Testimonials, FAQSection, ContactCTA.
-  - **All Page Routes**: `/catalogue`, `/facilities`, `/architects`, `/procurement`, `/export`, `/projects`, and `/services/$id`.
-
-### 3. 100% AI Image Purification & Normalization (`catalogue-data.ts`, `services.functions.ts`)
-- Replaced 30+ camera-captured photos (`imgi_`) in `catalogue-data.ts` and `services.functions.ts` with high-resolution AI-generated WebP renders.
-- Added dynamic AI detector (`isAIImage()`) and normalizer (`getAISubstitute()`) to guarantee zero raw camera photos appear anywhere in the product catalog.
-
-### 4. Route Awareness & Bug Fixes (`catalogue.tsx`, `site-header.tsx`)
-- Connected header to router state for dynamic theme awareness.
-- Resolved runtime `ReferenceError: WhatsAppFloat is not defined` in `src/routes/catalogue.tsx` by restoring missing component import.
-
-### 5. Production Build & Deployment History
-Verified via `bun run build` / `npm run build` with zero errors. All changes pushed to GitHub (`https://github.com/Warriorlegacy/veepee-cinema-suite.git`):
-
-| Commit | Description |
-|--------|-------------|
-| `e38a657` | Initial theme system and AI image replacements |
-| `900d90e` | Dark default theme, light mode glass & gradient fixes |
-| `50a134e` | MNC redesign, logo watermark priority, light mode contrast overhaul, 100% AI images |
-| `64611be` | MNC redesign plan docs and route header awareness |
-| `95ea7f0` | Fix: restore missing WhatsAppFloat import in catalogue route |
-
----
-
-## Key Files Reference
-| File | Purpose |
-|------|---------|
-| `src/styles.css` | Core theme variables, MNC `.light` contrast rules, glassmorphism |
-| `src/components/ui/logo-watermark.tsx` | Site-wide priority watermark emblem |
-| `src/components/home-sections.tsx` | Main landing sections with logo watermarks & AI images |
-| `src/data/catalogue-data.ts` | Product catalog with 100% AI image normalization |
-| `src/routes/catalogue.tsx` | Product catalogue layout & search filters |
-| `src/routes/services.$id.tsx` | Detailed service page route with watermark hero |
-| `src/components/site-header.tsx` | Dynamic header with theme toggle & contrast adapt |
+## Open items / next steps
+- Custom domain `veepeeengr.com` DNS zone not attached on this Cloudflare account (deployed worker URL works).
+- Re-run `bun run build` + `bunx wrangler deploy --config .output/server/wrangler.json` after further changes.

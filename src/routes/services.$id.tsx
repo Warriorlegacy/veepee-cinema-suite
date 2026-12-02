@@ -3,17 +3,19 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { queryOptions } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, MessageCircle } from "lucide-react";
 import { getServiceDetail } from "@/lib/services.functions";
-import { getServiceIcon } from "@/lib/service-icons";
 import { ServiceImage } from "@/components/service-image";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { LogoWatermark } from "@/components/ui/logo-watermark";
+import { WorkTag } from "@/components/ui/work-tag";
 
 const serviceQuery = (id: string) =>
   queryOptions({
     queryKey: ["service", id],
     queryFn: () => getServiceDetail({ data: { id } }),
   });
+
+const absolute = (url?: string | null) =>
+  url ? (url.startsWith("http") ? url : `https://veepeeengr.com${url.startsWith("/") ? "" : "/"}${url}`) : undefined;
 
 export const Route = createFileRoute("/services/$id")({
   loader: async ({ context, params }) => {
@@ -24,12 +26,12 @@ export const Route = createFileRoute("/services/$id")({
   head: ({ loaderData, params }) => {
     const s = loaderData?.service;
     const title = s
-      ? `${s.name} in Varanasi · VEEPEE Engineers`
-      : "Service · VEEPEE Engineers — Metal Fabrication Varanasi";
+      ? `${s.name} in Varanasi | VEEPEE Engineers`
+      : "Service | VEEPEE Engineers — Metal Fabrication Varanasi";
     const desc = s?.description
-      ? `${s.description} — Expert ${s.name} services in Varanasi, Uttar Pradesh by VEEPEE Engineers. Call +91-9125142400 for a free quote.`
+      ? `${s.description} ${s.name} in Varanasi, Uttar Pradesh by VEEPEE Engineers. Call +91-9125142400 for a quote.`
       : "Precision engineering services by VEEPEE Engineers, Varanasi. Call +91-9125142400.";
-    const image = s?.image_url;
+    const image = absolute(s?.image_url);
     const url = `https://veepeeengr.com/services/${params.id}`;
 
     const serviceJsonLd = s
@@ -77,28 +79,9 @@ export const Route = createFileRoute("/services/$id")({
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Home",
-          item: "https://veepeeengr.com/",
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Services",
-          item: "https://veepeeengr.com/#services",
-        },
-        ...(s
-          ? [
-              {
-                "@type": "ListItem",
-                position: 3,
-                name: s.name,
-                item: url,
-              },
-            ]
-          : []),
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://veepeeengr.com/" },
+        { "@type": "ListItem", position: 2, name: "Services", item: "https://veepeeengr.com/#services" },
+        ...(s ? [{ "@type": "ListItem", position: 3, name: s.name, item: url }] : []),
       ],
     };
 
@@ -135,23 +118,24 @@ export const Route = createFileRoute("/services/$id")({
   },
   component: ServiceDetail,
   notFoundComponent: () => (
-    <div className="min-h-screen bg-[#0A0A0A] text-white flex items-center justify-center px-6">
-      <div className="text-center">
-        <h1 className="font-display text-5xl">Service not found</h1>
-        <Link to="/" className="mt-6 inline-block text-magenta uppercase tracking-[0.25em] text-sm">
-          ← Back home
+    <div className="flex min-h-screen items-center justify-center bg-[color:var(--background)] px-6">
+      <div>
+        <p className="mono text-[11px] text-[color:var(--ink-muted)]">404</p>
+        <h1 className="mt-2 text-2xl font-medium text-[color:var(--ink)]">Service not found</h1>
+        <Link
+          to="/"
+          className="mono mt-5 inline-flex items-center gap-1.5 text-[12px] text-[color:var(--ink-soft)] underline underline-offset-2 hover:text-[color:var(--ink)]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> Back home
         </Link>
       </div>
     </div>
   ),
   errorComponent: ({ reset }) => (
-    <div className="min-h-screen bg-[#0A0A0A] text-white flex items-center justify-center px-6">
-      <div className="text-center">
-        <h1 className="font-display text-3xl">Couldn't load this service</h1>
-        <button
-          onClick={reset}
-          className="mt-6 px-5 py-3 bg-magenta-gradient rounded-md text-white text-sm uppercase tracking-[0.2em]"
-        >
+    <div className="flex min-h-screen items-center justify-center bg-[color:var(--background)] px-6">
+      <div>
+        <h1 className="text-2xl font-medium text-[color:var(--ink)]">This service didn't load</h1>
+        <button type="button" onClick={reset} className="btn btn-secondary mt-5">
           Try again
         </button>
       </div>
@@ -164,114 +148,137 @@ function ServiceDetail() {
   const { data } = useSuspenseQuery(serviceQuery(id));
   if (!data) return null;
   const { service, images } = data;
-  const Icon = getServiceIcon(service.icon);
   const hero = service.image_url ?? images[0]?.url ?? null;
   const rest = images.filter((img) => img.url !== hero);
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-white">
+    <div className="min-h-screen bg-[color:var(--background)] text-[color:var(--ink)]">
       <SiteHeader />
 
-      <section className="relative h-[60vh] min-h-[420px] w-full overflow-hidden bg-black">
-        <LogoWatermark opacity={0.09} size={700} position="center" glow={true} className="z-[1]" />
-        <ServiceImage
-          src={hero}
-          alt={service.name}
-          eager
-          responsive
-          className="absolute inset-0 h-full w-full object-cover opacity-70"
-          sizes="100vw"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/30" />
-        <div className="relative z-10 mx-auto max-w-[1400px] px-6 h-full flex flex-col justify-end pb-16">
-          <Link
-            to="/"
-            hash="services"
-            className="inline-flex items-center gap-2 text-metallic text-xs uppercase tracking-[0.25em] hover:text-white transition-colors mb-6"
-          >
-            <ArrowLeft className="h-3 w-3" /> All services
-          </Link>
-          <div className="flex items-center gap-3 mb-4">
-            <span className="h-px w-10 bg-magenta" />
-            <span className="font-sans-brand text-[10px] tracking-[0.4em] text-magenta uppercase">
-              Service
-            </span>
-          </div>
-          <div className="flex items-center gap-4">
-            <Icon className="h-10 w-10 text-magenta" strokeWidth={1.5} />
-            <h1 className="font-display text-5xl md:text-7xl leading-[0.95]">{service.name}</h1>
-          </div>
-          <p className="mt-5 max-w-2xl text-metallic font-body text-lg">{service.description}</p>
-        </div>
-      </section>
+      <main id="main">
+        <section className="border-b hairline bg-[color:var(--deep)]">
+          <div className="shell py-10 md:py-14">
+            <nav
+              className="mono flex flex-wrap items-center gap-2 text-[11px] text-[color:var(--ink-muted)]"
+              aria-label="Breadcrumb"
+            >
+              <Link to="/" className="hover:text-[color:var(--ink)]">
+                Home
+              </Link>
+              <span aria-hidden>/</span>
+              <Link to="/" hash="services" className="hover:text-[color:var(--ink)]">
+                Services
+              </Link>
+              <span aria-hidden>/</span>
+              <span className="text-[color:var(--ink-soft)]">{service.name}</span>
+            </nav>
 
-      {rest.length > 0 && (
-        <section className="py-20 noise">
-          <div className="mx-auto max-w-[1400px] px-6">
-            <div className="flex items-center gap-3 mb-8">
-              <span className="h-px w-10 bg-magenta" />
-              <span className="font-sans-brand text-[10px] tracking-[0.4em] text-magenta uppercase">
-                Gallery
-              </span>
-            </div>
-            <h2 className="font-display text-3xl md:text-5xl text-white max-w-3xl">
-              In context, in production.
-            </h2>
-            <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {rest.map((img) => (
-                <figure
-                  key={img.id}
-                  className="group relative rounded-lg overflow-hidden border border-white/5 bg-card"
-                >
-                  <div className="aspect-[4/3] overflow-hidden">
-                    <ServiceImage
-                      src={img.url}
-                      alt={img.caption ?? service.name}
-                      responsive
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
-                    />
-                  </div>
-                  {img.caption && (
-                    <figcaption className="p-4 text-sm text-metallic font-body">
-                      {img.caption}
-                    </figcaption>
-                  )}
-                </figure>
-              ))}
+            <WorkTag code={`VP-SVC-${id.slice(0, 4).toUpperCase()}`} items={["Varanasi"]} className="mt-6" />
+
+            <h1 className="mt-3 max-w-3xl text-[clamp(2rem,4.5vw,3.4rem)] font-medium leading-[1.02] tracking-[-0.035em]">
+              {service.name}
+            </h1>
+            <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-[color:var(--ink-soft)]">
+              {service.description}
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link to="/" hash="contact" className="btn btn-primary">
+                Request a quote
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+              <a
+                href="https://wa.me/919125142400"
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-secondary"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden />
+                WhatsApp the workshop
+              </a>
             </div>
           </div>
         </section>
-      )}
 
-      <section className="py-20 bg-near-black border-t border-white/5">
-        <div className="mx-auto max-w-[1000px] px-6 text-center">
-          <h2 className="font-display text-3xl md:text-5xl">
-            Have a project in <span className="text-magenta">{service.name}</span>?
-          </h2>
-          <p className="mt-4 text-metallic max-w-xl mx-auto">
-            Share your specs — drawings, quantity, timeline — and get a quote within one working day.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link
-              to="/"
-              hash="contact"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-magenta-gradient text-white uppercase tracking-[0.2em] text-sm rounded-md shadow-magenta"
-            >
-              Get a Quote <ArrowRight className="h-4 w-4" />
-            </Link>
-            <a
-              href="https://wa.me/919125142400"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 text-white uppercase tracking-[0.2em] text-sm rounded-md"
-              style={{ background: "linear-gradient(135deg,#25D366,#128C7E)" }}
-            >
-              <MessageCircle className="h-4 w-4" /> WhatsApp
-            </a>
+        {hero ? (
+          <div className="shell pt-8 md:pt-10">
+            <div className="overflow-hidden rounded border hairline bg-[color:var(--raised)]">
+              <ServiceImage
+                src={hero}
+                alt={`${service.name} at the VEEPEE Engineers workshop`}
+                eager
+                responsive
+                sizes="(min-width: 1280px) 1180px, 100vw"
+                className="aspect-[16/9] w-full object-cover"
+              />
+            </div>
+            <p className="mono mt-2 text-[10px] text-[color:var(--ink-muted)]">
+              {service.name} · VEEPEE Engineers, Maheshpur Industrial Estate
+            </p>
           </div>
-        </div>
-      </section>
+        ) : null}
+
+        {rest.length > 0 ? (
+          <section className="section">
+            <div className="shell">
+              <p className="eyebrow">In the workshop</p>
+              <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] font-medium tracking-[-0.025em]">
+                Recent work in {service.name.toLowerCase()}
+              </h2>
+
+              <div className="mt-8 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+                {rest.map((img) => (
+                  <figure key={img.id}>
+                    <div className="aspect-[4/3] overflow-hidden rounded border hairline bg-[color:var(--raised)]">
+                      <ServiceImage
+                        src={img.url}
+                        alt={img.caption ?? service.name}
+                        responsive
+                        sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    {img.caption ? (
+                      <figcaption className="mt-2 text-[12px] leading-relaxed text-[color:var(--ink-muted)]">
+                        {img.caption}
+                      </figcaption>
+                    ) : null}
+                  </figure>
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : null}
+
+        <section className={rest.length > 0 ? "border-t hairline" : "section border-t hairline"}>
+          <div className="shell grid gap-8 py-12 md:grid-cols-[1.4fr_1fr] md:items-center">
+            <div>
+              <p className="eyebrow">Next step</p>
+              <h2 className="mt-3 max-w-xl text-[clamp(1.6rem,3vw,2.4rem)] font-medium leading-tight tracking-[-0.025em]">
+                Have a {service.name.toLowerCase()} job on the drawing board?
+              </h2>
+              <p className="mt-3 max-w-lg text-[14px] leading-relaxed text-[color:var(--ink-soft)]">
+                Send the drawing, quantity and deadline. We reply with material, finish and
+                price within one working day.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 md:items-end">
+              <Link to="/" hash="contact" className="btn btn-primary">
+                Send an enquiry
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+              <Link
+                to="/"
+                hash="services"
+                className="mono inline-flex items-center gap-1.5 text-[11px] text-[color:var(--ink-muted)] hover:text-[color:var(--ink)]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+                All services
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
 
       <SiteFooter />
     </div>
